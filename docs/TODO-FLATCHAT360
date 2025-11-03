@@ -1,0 +1,578 @@
+Deel 0: Fundamenten & Globale Architectuur
+Dit deel legt de onwrikbare basis. De TODO's hier zijn gericht op het opzetten van de architectuur, standaarden en de DevOps-pijplijn.
+0.1: Technische Grondslagen & Kwaliteitsgaranties
+[ ] (0.1.1) Handhaving Tailwind-verbod: Configureren van de CI/CD pijplijn (ref 0.1.5) met een script dat de gehele codebase scant op Tailwind utility-classes (bv. mb-4, flex) en @apply statements.
+[ ] (0.1.1) Handhaving Tailwind-verbod: Instellen dat de build (CI) automatisch faalt als er Tailwind-syntax wordt gedetecteerd.
+[ ] (0.1.1) Handhaving Tailwind-verbod: Implementeren van een pre-commit hook in alle frontend repositories die lokaal scant op Tailwind-syntax.
+[ ] (0.1.2) Ontwikkeling CSS "Template": Aanmaken van de centrale, interne CSS/SASS-bibliotheek (de "Template").
+[ ] (0.1.2) Definitie Design Tokens: Vastleggen van alle CSS-variabelen voor kleuren (bv. --color-accent ), fonts (bv. --font-family-primary ), spatiëring (bv. --spacing-4 ), radii (bv. --radius-lg ) en schaduws (bv. --shadow-default ), conform de stijlgids.
+[ ] (0.1.2) Definitie Component-stijlen: Coderen van alle semantische componentklassen in de "Template" (bv. .button-accent , .form-input , .card , .modal-dialog , .kanban-card ).
+[ ] (0.1.2) Implementatie "Template": Importeren van de "Template" als de basis-stylesheet in alle vier de frontend-applicaties (Marketing, Bewonersapp, Beheerdersapp, Dashboard).
+[ ] (0.1.3) Validatieproces Dependencies: Vastleggen van het formele 4-staps proces (Behoefte, Validatie, Goedkeuring, Auditing) voor het toevoegen van elke nieuwe dependency .
+[ ] (0.1.3) Validatiecriteria Dependencies: Definiëren van de harde criteria voor de validatiestap (Actief onderhoud, CVE-veiligheid, Licentie-compatibiliteit) .
+[ ] (0.1.4) Beleid Continue Updates: Configureren van geautomatiseerde tools (bv. Dependabot/Snyk) om te scannen op verouderde pakketten (niet alleen kwetsbaarheden) .
+[ ] (0.1.4) Handhaving Runtime: Zorgdragen dat de package.json van de Cloud Functions (ref 1.4.1) altijd de meest recente stabiele LTS-versie van Node.js gebruikt.
+[ ] (0.1.5) CI/CD Pijplijn Setup: Opzetten van de geautomatiseerde CI/CD-pijplijn (bv. GitHub Actions, Cloud Build).
+[ ] (0.1.5) Implementatie CI-stappen: Implementeren van alle vereiste validatiestappen in de pijplijn: Linting , Tailwind Verbod Check , Dependency Audit , en Unit/Integratie Tests.
+[ ] (0.1.5) Configuratie Deployment: Configureren van de "Deployment"-stap voor automatische uitrol naar Firebase Hosting (Frontend) en Cloud Functions (Backend), alleen getriggerd door de production branch.
+
+0.2: Backend: Single Source of Truth Architectuur
+[ ] (0.2) Creatie Firebase Project: Aanmaken van het centrale Google Firebase-project.
+[ ] (0.2) Activeren Services: Activeren van de benodigde services: Authentication , Cloud Firestore (in datastore-modus) , Cloud Functions , en Cloud Storage.
+[ ] (0.2) Architectuur Borging: Verifiëren dat alle frontend-applicaties (Deel 2, 3, 4, 5) direct communiceren met de Firebase SDK's en dat er geen tussenliggende (zelfgemaakte) REST/GraphQL API-laag wordt gebouwd (met uitzondering van de externe API 1.8) .
+
+0.3: Internationalisatie (i18n) Architectuur
+[ ] (0.3.1) Selectie i18n Bibliotheek: Selecteren en implementeren van een gestandaardiseerde i18n-bibliotheek (bv. i18next) in alle vier de frontend-applicaties.
+[ ] (0.3.1) Handhaving Keys: Zorgen dat alle UI-tekst wordt geladen via keys (bv. t('buttons.save')) en niet hardcoded is.
+[ ] (0.3.2) Vaststellen Datastructuur: Implementeren van de 'map' (object) structuur in Firestore voor alle meertalige (user-generated) content (ref announcements 1.2.7) .
+[ ] (0.3.2) Implementatie Frontend-logica: Schrijven van de frontend-logica die de voorkeurstaal van de gebruiker (ref 3.6.3.2) matcht met het juiste veld in de datastructuur (bv. announcement.title[userLanguage]).
+[ ] (0.3.3) Aanmaken Vertaalbestanden: Aanmaken van de initiële (lege) JSON-vertaalbestanden voor alle vijf de talen (NL, FR, DE, ES, EN) in elke frontend-applicatie .
+
+0.4: Textuele Brandguide & Tone of Voice
+[ ] (0.4) Opstellen Gidsen: Opstellen van de vier (aparte) tekstuele brandguides (bv. als Markdown-bestanden in de codebase).
+[ ] (0.4.1) Definitie Marketing: Schrijven van de Tone of Voice voor de Marketingwebsite (Doelgroep: Beheerders; Tone: Wervend, professioneel) .
+[ ] (0.4.2) Definitie Bewonersapp: Schrijven van de Tone of Voice voor de Bewonersapp (Doelgroep: Bewoners; Tone: Vriendelijk, laagdrempelig) .
+[ ] (0.4.3) Definitie Beheerdersdapp: Schrijven van de Tone of Voice voor de Beheerdersomgevingen (Doelgroep: Actieve Beheerders/Support; Tone: Functioneel, direct) .
+[ ] (0.4) Eerste Vulling: Vullen van de i18n-bestanden (0.3.3) met de statische UI-tekst, conform de zojuist gedefinieerde brandguides.
+Deel 1: Backend Architectuur (Google Firebase)
+Dit deel is het technische hart van het platform. De TODO's hier zijn gericht op het configureren van de Firebase-services, het definiëren van het datamodel, het schrijven van de beveiligingsregels en het implementeren van de server-side logica .
+1.1: Firebase Authenticatie (Auth) & Identiteitsbeheer
+[ ] (1.1.1) Provider: E-mail/Wachtwoord: Inschakelen van de "E-mail/Wachtwoord" provider in de Firebase Auth-console.
+[ ] (1.1.1) Provider: Google: Inschakelen van de "Google" provider en configureren van de OAuth Client ID's (incl. SHA-fingerprints voor Android en Bundle ID voor iOS) .
+[ ] (1.1.1) Provider: Apple: Inschakelen van de "Apple" provider en configureren van de Services ID, Key ID en private key (p8) . Dit is verplicht voor de apps.
+[ ] (1.1.2) RBAC Fundament: Implementeren van de initiële Cloud Function onUserCreate (ref 1.4.2) die de default rol-claim instelt bij registratie .
+[ ] (1.1.2) RBAC Promotie: Implementeren van de acceptInvite Cloud Function (ref 1.4.6) die de claims van een gebruiker promoveert (bv. naar bewoner met een tenantId) .
+[ ] (1.1.2) RBAC Admin: Implementeren van de adminSetUserRole Cloud Function (ref 6.2.5) die claims overschrijft voor Admin/Moderator-toekenning .
+[ ] (1.1.3) Rollen Documentatie: Vastleggen van de definities en rechten van alle 6 de rollen (Default, Bewoner, Beheerder, Support, Moderator, Admin) in de interne documentatie .
+[ ] (1.1.4) Tenant-Isolatie Fundament: Verifiëren dat alle functies die een rol toekennen (bv. 1.4.6, 1.4.4) ook de tenantId Custom Claim correct instellen .
+[ ] (1.1.4) Tenant-Isolatie Handhaving: Verifiëren dat alle Security Rules (ref 1.3) die tenant-data beschermen, de request.auth.token.tenantId controleren .
+
+1.2: Cloud Firestore: Datamodel & Collectie Structuur
+[ ] (Database Setup): Initialiseren van Cloud Firestore in de productieomgeving.
+[ ] (1.2.1) Collectie users: Opzetten van de users collectie , inclusief velden voor role, tenantId, privacySettings, fcm_tokens, en blockedUsers .
+[ ] (1.2.2) Collectie tenants: Opzetten van de tenants collectie , inclusief beheerderId en configuratie .
+[ ] (1.2.3) Sub-Collectie tenant_licenses: Opzetten van de tenant_licenses sub-collectie , inclusief status, total_slots, used_slots, en expiresAt.
+[ ] (1.2.4) Collectie invitations: Opzetten van de invitations collectie , inclusief token, roleToAssign, tenantId, en expiresAt.
+[ ] (1.2.5) Collectie feed_posts: Opzetten van de feed_posts collectie , inclusief gedenormaliseerde authorName en authorPhotoURL.
+[ ] (1.2.6) Sub-Collectie feed_comments: Opzetten van de feed_comments sub-collectie .
+[ ] (1.2.7) Collectie announcements: Opzetten van de announcements collectie , inclusief tenantId, de i18n-objecten title en content (ref 0.3.2), isPoll, en allowReactions.
+[ ] (1.2.8) Sub-Collectie announcement_responses: Opzetten van de announcement_responses sub-collectie, waarbij het {userId} wordt gebruikt als document-ID .
+[ ] (1.2.9) Collectie reports: Opzetten van de reports collectie , inclusief tenantId, bewonerId, category, mediaURLs, en status.
+[ ] (1.2.10) Sub-Collectie report_updates: Opzetten van de report_updates sub-collectie , inclusief authorId en isStatusUpdate.
+[ ] (1.2.11) Collectie chats: Opzetten van de chats collectie , inclusief de members array (cruciaal voor rules), lastMessageText, en adminIds.
+[ ] (1.2.12) Sub-Collectie chat_messages: Opzetten van de chat_messages sub-collectie , inclusief isPoll en pollOptions.
+[ ] (1.2.13) Collectie documents: Opzetten van de documents collectie , inclusief ownerId, tenantId, storagePath, size, en type ('private'/'shared_with_manager') .
+[ ] (1.2.14) Collectie mjop_items: Opzetten van de mjop_items collectie , inclusief tenantId, expectedLifespan, en estimatedCost.
+[ ] (1.2.15) Collectie budgets: Opzetten van de budgets collectie , inclusief tenantId, year, en allocatedAmount.
+[ ] (1.2.16) Sub-Collectie transactions: Opzetten van de transactions sub-collectie , inclusief amount en invoiceURL.
+[ ] (1.2.17) Collectie agenda_items: Opzetten van de agenda_items collectie , inclusief tenantId, startTime, en endTime .
+[ ] (1.2.18) Collectie contact_requests: Opzetten van de contact_requests collectie , inclusief status.
+[ ] (1.2.19) Collectie audit_logs: Opzetten van de audit_logs collectie , inclusief actorId en action.
+[ ] (1.2.20) Collectie moderation_queue: Opzetten van de moderation_queue collectie , inclusief contentType, contentId, en reporterId.
+
+1.3: Firebase Security Rules (Databeveiliging & Validatie)
+[ ] (1.3.1) Standaard 'Deny All': Implementeren van de allow read, write: if false; regel op het root-niveau (match /databases/{database}/documents).
+[ ] (1.3.2) Globale Functies: Schrijven van de herbruikbare functies in het .rules-bestand (bv. isAuthenticated(), isRole(role), isTenantMember(tenantId), isOwner(userId)) .
+[ ] (1.3.3) Rules users: Schrijven van de regels voor users. Moet read toestaan voor isOwner OF (beperkt) isTenantMember, en update alleen voor isOwner .
+[ ] (1.3.4) Rules tenants & tenant_licenses: Schrijven van de regels. Cruciaal: allow write op tenant_licenses mag alleen voor isRole('admin') om fraude te voorkomen .
+[ ] (1.3.5) Rules feed_posts & feed_comments: Schrijven van de regels. allow read: if true; (openbaar) en allow create: if isAuthenticated() .
+[ ] (1.3.6) Rules announcements: Schrijven van de regels. Moet isTenantMember(resource.data.tenantId) afdwingen voor read en isRole('beheerder') + isTenantMember voor write .
+[ ] (1.3.7) Rules reports: Schrijven van de regels. allow create alleen voor isRole('bewoner'). allow read voor isOwner OF (isRole('beheerder') + isTenantMember). allow update (status) alleen voor Beheerder/Support .
+[ ] (1.3.8) Rules chats & chat_messages: Schrijven van de (cruciale) regels. Toegang moet gebaseerd zijn op request.auth.uid in resource.data.members (voor chats) en request.auth.uid in get(.../chats/$(chatId)).data.members (voor chat_messages) .
+[ ] (1.3.9) Rules documents: Schrijven van de regels. read voor isOwner, OF (isRole('beheerder') + isTenantMember + resource.data.type == 'shared_with_manager') .
+[ ] (1.3.10) Rules Beheer-Collecties: Schrijven van de regels voor mjop_items, budgets, etc. Toegang strikt beperken tot isRole('admin') OF (isRole('beheerder') + isTenantMember) . Support mag hier geen toegang hebben.
+[ ] (1.3.11) Rules Admin-Collecties: Schrijven van de regels. audit_logs: read voor admin, write voor false (alleen functions) . moderation_queue: create voor isAuthenticated(), read/update voor Admin/Moderator .
+[ ] (1.3.12) Data Validatie: Implementeren van strikte validate-regels voor alle allow write operaties. (bv. request.resource.data.title is string, request.resource.data.title.size() < 100, request.resource.data.keys().hasOnly([...])) .
+
+1.4: Firebase Cloud Functions (Business Logica & Automatisering)
+[ ] (1.4.0) Secret Manager Setup: Inschakelen van de Google Secret Manager API.
+[ ] (1.4.0) Secrets Opslaan: Opslaan van alle externe API-sleutels (Stripe, Nodemailer/SMTP, Klaviyo, Apple p8) in Secret Manager.
+[ ] (1.4.0) Functie Toegang: De Cloud Functions (service account) IAM-rechten geven om de secrets (1.4.0) te lezen.
+[ ] (1.4.1) Runtime Check: Verifiëren dat de package.json in de functions map de engines specificeert naar de meest recente stabiele LTS Node.js-versie .
+[ ] (1.4.2) Functie onUserCreate: Bouwen van de Auth-trigger die users document (1.2.1) aanmaakt en de default rol-claim (1.1.2) instelt .
+[ ] (1.4.3) Functie onUserDelete: Bouwen van de Auth-trigger die een 'cascade delete' uitvoert voor GDPR (data-opschoning) .
+[ ] (1.4.4) Functie processPayment: Bouwen van de (beveiligde) HTTP Webhook-endpoint. Moet de handtekening van de provider valideren, tenant_licenses (1.2.3) bijwerken, en de beheerder rol (1.1.3) + tenantId (1.1.4) toekennen .
+[ ] (1.4.5) Functie manageSubscription: Bouwen van de Callable Function die de Stripe/Mollie Customer Portal Session (API-call) aanmaakt en de URL retourneert .
+[ ] (1.4.6) Functie acceptInvite: Bouwen van de (openbare) HTTP-trigger. Moet het token valideren (in invitations 1.2.4), de rol-promotie (1.1.2) uitvoeren (claims instellen), en het invitations document verwijderen .
+[ ] (1.4.7) Functie createInvite: Bouwen van de Callable Function. Moet rol (beheerder) en licentie-slots (used_slots < total_slots) valideren , het invitations document (1.2.4) aanmaken, en Nodemailer (1.7.2) triggeren .
+[ ] (1.4.8) Functie onReportCreated: Bouwen van de Firestore-trigger. Moet fcm_tokens (1.2.1) van de beheerder/support (1.1.3) van de tenantId (1.1.4) opzoeken en FCM (1.6) versturen .
+[ ] (1.4.9) Functie onReportUpdated: Bouwen van de Firestore-trigger. Moet change.before.data().status vergelijken en (indien gewijzigd) FCM (1.6) sturen naar de bewonerId (1.2.9) .
+[ ] (1.4.10) Functie onAnnouncementCreated: Bouwen van de Firestore-trigger. Moet FCM (1.6.3) sturen naar het tenant_{tenantId} Topic .
+[ ] (1.4.11) Functie onChatMessageCreated: Bouwen van de Firestore-trigger. Moet 1) het ouder chats document (1.2.11) bijwerken (lastMessageText) en 2) FCM (1.6) sturen naar alle andere members (1.2.11) .
+[ ] (1.4.12) Functie onContactRequestCreated: Bouwen van de Firestore-trigger. Moet Nodemailer (1.7.4) aanroepen om e-mail naar Sales te sturen .
+[ ] (1.4.13) Cron dailyLicenseCheck: Bouwen van de geplande (Pub/Sub) functie. Moet query'en op expiresAt, waarschuwingen sturen (Nodemailer 1.7.4) en status: 'expired' instellen op verlopen licenties (1.2.3) .
+[ ] (1.4.14) Cron dailyCleanup: Bouwen van de geplande (Pub/Sub) functie. Moet verlopen invitations (1.2.4) verwijderen .
+[ ] (1.4.15) Functie onDocumentUpload: Bouwen van de Storage-trigger (onFinalize). Moet het documents metadata-document (1.2.13) aanmaken . (Optioneel: storageUsed in users (1.2.1) bijwerken voor quotum 1.5.2) .
+
+1.5: Firebase Storage (Bestanden)
+[ ] (1.5.1) Mappenstructuur Definiëren: Vastleggen van de mappenstructuur (bv. /users/{userId}/... en /tenants/{tenantId}/...) zoals gedefinieerd .
+[ ] (1.5.2) Rules Quotum Handhaving: Schrijven van de Storage Rule die het 5GB-quotum afdwingt. Vereist een get()-call naar Firestore (naar users/{userId}.storageUsedBytes, ref 1.4.15) .
+[ ] (1.5.3) Rules Toegangscontrole (Docs): Schrijven van de Storage Rules voor /users/{userId}/documents/. private: allow read: if request.auth.uid == userId. shared_with_manager: allow read: if request.auth.uid == userId OF (request.auth.token.role == 'beheerder' + tenantId check) .
+[ ] (1.5.4) Rules Toegang Chat-media: Schrijven van de Storage Rule voor /tenants/{tenantId}/chats/{chatId}/.... Moet get() naar Firestore (chats/{chatId}) doen om members (1.2.11) te checken .
+[ ] (1.5.5) Rules Bestandsvalidatie: Schrijven van Storage Rules die request.resource.size (bv. < 5 * 1024 * 1024) en request.resource.contentType.matches('image/...') valideren .
+
+1.6: Firebase Cloud Messaging (FCM) (Push Notificaties)
+[ ] (1.6.1) Token Beheer (Firestore): Implementeren van de logica in de users collectie (1.2.1) om de fcm_tokens (array) op te slaan .
+[ ] (1.6.1) Token Beheer (Client): Bouwen van de frontend-logica in de mobiele apps (Deel 3 & 5) om tokens aan te vragen, op te slaan in Firestore (1.2.1), en te verwijderen bij uitloggen (3.6.5) .
+[ ] (1.6.2) Notificatie Triggers: Verifiëren dat alle relevante Cloud Functions (1.4.8, 1.4.9, 1.4.11) de FCM API correct aanroepen naar specifieke tokens .
+[ ] (1.6.3) Topic Management (Client): Implementeren van de subscribeToTopic('tenant_{tenantId}') en unsubscribeFromTopic() logica in de Bewonersapp (3.1) .
+[ ] (1.6.3) Topic Triggers: Verifiëren dat de onAnnouncementCreated functie (1.4.10) succesvol naar een Topic stuurt .
+
+1.7: E-mail Communicatie Architectuur
+[ ] (1.7.1) Nodemailer Setup: Installeren van nodemailer in Cloud Functions (1.4).
+[ ] (1.7.1) Secure Transport: Creëren van de herbruikbare sendTransactionalEmail() functie. Deze functie moet de SMTP/API-sleutels veilig laden uit Google Secret Manager (1.4.0) (Update van runtimeconfig naar Secret Manager, conform de nieuwe eis).
+[ ] (1.7.2) Trigger Uitnodigingen: Integreren van de createInvite functie (1.4.7) met de sendTransactionalEmail() service .
+[ ] (1.7.3) Trigger Wachtwoordherstel: Bouwen van de Callable Function (bv. requestPasswordReset) die admin.auth().generatePasswordResetLink() aanroept en de link via de sendTransactionalEmail() service (1.7.1) verstuurt, in de gebrande template .
+[ ] (1.7.4) Trigger Notificaties: Integreren van onContactRequestCreated (1.4.12) en dailyLicenseCheck (1.4.13) met de sendTransactionalEmail() service .
+[ ] (1.7.5) Klaviyo Setup (Frontend): Integreren van de Klaviyo Frontend API met het "Nieuwsbrief" formulier (2.1.5) op de Marketingwebsite .
+[ ] (1.7.5) Klaviyo Setup (Backend): Bouwen van de (optionele) onUserCreate trigger (1.4.2) die de Klaviyo Server-side API aanroept om nieuwe beheerders (met opt-in) toe te voegen aan een onboarding-flow .
+
+1.8: Externe API Architectuur (AppStore-voorbereiding)
+[ ] (1.8.1) Gateway Setup: Opzetten van Google Cloud API Gateway om de HTTP Cloud Functions (of Cloud Run) die de API vormen, te beheren .
+[ ] (1.8.2) Authenticatie (OAuth): Opzetten van een OAuth 2.0 server (bv. via een extensie of oauth2-server) voor de gebruiker-gestuurde flow ("Koppel met...") .
+[ ] (1.8.2) Authenticatie (API Keys): Bouwen van de interface in de Admin UI (6.2) voor het genereren van server-naar-server API-keys .
+[ ] (1.8.3) Autorisatie (Scopes): Definiëren en implementeren van de OAuth scopes (bv. reports:read, residents:read) in de OAuth-flow .
+[ ] (1.8.3) Autorisatie (Tenant-isolatie): Zorgen dat elke API-endpoint Cloud Function (1.8.1) handmatig de tenantId van het token/key valideert tegen de opgevraagde resource .
+[ ] (1.8.4) API Design (Versiebeheer): Instellen van de URL-structuur in de API Gateway om versiebeheer af te dwingen (bv. /api/v1/...) .
+[ ] (1.8.4) API Design (Abstractie): Implementeren van de "vertaallaag" in de Cloud Functions, zodat de output (publieke JSON) losgekoppeld is van de interne Firestore-structuur (1.2) .
+[ ] (1.8.5) API Endpoints (Startset): Bouwen van de initiële set Cloud Functions voor de gedefinieerde endpoints (bv. GET /v1/reports, POST /v1/reports/{id}/comments, GET /v1/residents) .
+[ ] (1.8.6) Gateway Beveiliging: Configureren van de Google Cloud API Gateway (1.8.1) voor het valideren van API-keys (1.8.2) en het afdwingen van Rate Limiting .
+[ ] (1.8.6) Gateway Logging: Configureren van de API Gateway om alle externe API-aanroepen centraal te loggen in Google Cloud Logging.
+Deel 2: Marketingwebsite (Acquisitie)
+Dit deel is de 'etalage' en het acquisitiekanaal voor nieuwe Beheerders . De TODO's zijn gericht op het bouwen van de statische pagina's, de SEO-structuur en de cruciale conversie-flows (contact en registratie).
+2.1: Algemene Structuur & Navigatie
+[ ] (2.1.1) Bouw Header: Implementeren van de Header-component .
+[ ] Moet het FlatChat360-logo bevatten (linkt naar Home).
+[ ] Moet de primaire navigatielinks bevatten (Home, Diensten, Resources, Contact) .
+[ ] Moet de "Login" (2.6.1) en "Registreren" (2.6.2) actieknoppen bevatten .
+[ ] (2.1.1) Implementatie Sub-menu's: Bouwen van de hover/klik-functionaliteit voor de "Diensten" (2.3) en "Resources" (2.4) dropdown-menu's .
+[ ] (2.1.2) Bouw Footer: Implementeren van de Footer-component .
+[ ] Moet de sitemap-links en verplichte juridische links bevatten (Privacybeleid, AV) .
+[ ] Moet de "Nieuwsbrief Aanmelding" (2.1.5) prominent bevatten.
+[ ] (2.1.3) Implementatie Cookie Banner: Bouwen van de GDPR-conforme cookie-banner .
+[ ] Moet "Alles Accepteren", "Weigeren", en "Instellingen" opties bieden .
+[ ] Moet niet-essentiële scripts (Analytics, Klaviyo) standaard blokkeren (uitstellen) vóór toestemming.
+[ ] (2.1.4) Implementatie Taal-wisselaar: Bouwen van de i18n-taalwisselaar (dropdown/vlaggen) in de Header of Footer .
+[ ] Moet bij selectie de i18n-bibliotheek (0.3.1) aanroepen en de UI live her-renderen .
+[ ] (Aanbevolen) Moet de URL bijwerken voor SEO (bv. /nl/ naar /fr/).
+[ ] (2.1.5) Bouw Nieuwsbrief Formulier: Implementeren van het compacte "Nieuwsbrief" formulier (e-mailveld, knop, GDPR-opt-in) .
+[ ] (2.1.5) Koppeling Klaviyo: Configureren van de onSubmit-actie van het formulier om direct de Klaviyo Frontend API (1.7.5) aan te roepen en e-mails aan de marketinglijst toe te voegen .
+
+2.2: Pagina: Home
+[ ] (2.2.1) Bouw Hero Sectie: Creëren van de 'above the fold'-sectie .
+[ ] Moet de H1 (wervende kop), subkop, en een visueel element (mockup/video) bevatten .
+[ ] Moet de primaire CTA-knop ("Start Vandaag Nog") bevatten die linkt naar "Registreren" (2.6.2) of "Tarieven" (2.3.5) .
+[ ] (2.2.2) Bouw USP's: Implementeren van de sectie met Unique Selling Points (bv. 3-koloms grid met icoon, titel, en beschrijving) .
+[ ] (2.2.3) Bouw Testimonials: Implementeren van de 'social proof'-sectie (carrousel of grid) met citaten, namen en functies van klanten .
+[ ] (2.2.4) Bouw Secundaire CTA's: Implementeren van de laagdrempelige acties onderaan de pagina (bv. knoppen naar "Contact" (2.5) of "Bekijk de Diensten" (2.3)) .
+
+2.3: Navigatie-item: Diensten (met Sub-menu)
+[ ] (2.3.1 - 2.3.4) Bouw Feature Pagina's: Creëren van de afzonderlijke marketingpagina's voor "Meldingenbeheer", "MJOP", "Community", en "Budgetbeheer" .
+[ ] Elke pagina moet de "Pijn & Oplossing" structuur, visueel bewijs (screenshots) en functie-specifieke voordelen bevatten .
+[ ] (2.3.5) Bouw Tarieven Pagina: Creëren van de "Tarieven"-pagina (belangrijkste conversiepagina) .
+[ ] (2.3.5.1) Bouw Licentiemodellen: Implementeren van de "pricing cards", inclusief de logica voor prijsweergave (bv. een slider voor 'Aantal appartementen' of vaste staffels) .
+[ ] (2.3.5.2) Bouw Feature Tabel: Implementeren van de gedetailleerde vergelijkingstabel (grid) die per plan (indien van toepassing) de features toont .
+[ ] (2.3.5.3) Implementatie CTA: Zorgen dat elke tariefkaart een prominente CTA-knop ("Kies dit Plan") heeft die direct linkt naar de "Registreren"-pagina (2.6.2), idealiter met URL-parameters (bv. ?plan=...) .
+
+2.4: Navigatie-item: Resources (met Sub-menu)
+[ ] (2.4.1) Bouw 'Missie & Visie' Pagina: Creëren van de 'Over Ons'-pagina met missie, visie, en kernwaarden .
+[ ] (2.4.2) Bouw 'Beveiliging' Pagina: Creëren van de (cruciale) 'Beveiliging'-pagina .
+[ ] Moet de voordelen van Google Cloud/Firebase benadrukken.
+[ ] Moet de Tenant-isolatie (1.1.4) in niet-technische termen uitleggen .
+[ ] Moet dataversleuteling en GDPR-compliance (1.4.3) benoemen .
+[ ] (2.4.3) Bouw 'Nieuws & Inzichten' (Blog): Opzetten van het blog-systeem (CMS of Markdown-gebaseerd) .
+[ ] Implementeren van de lijstpagina-template (overzicht van alle posts) .
+[ ] Implementeren van de detailpagina-template (voor het lezen van één artikel) .
+[ ] Zorgen dat de blog-content volledig gescheiden is van de Firebase-database (1.2) .
+
+2.5: Pagina: Contact
+[ ] (2.5.1) Bouw Contactformulier: Implementeren van het formulier (Naam, E-mail, Bericht, etc.) .
+[ ] (2.5.1) Implementatie Validatie: Inbouwen van client-side validatie (bv. verplichte velden, geldig e-mailformaat) .
+[ ] (2.5.2) Formulierafhandeling (Firestore): Configureren van de onSubmit-actie om de data (na validatie) direct naar de contact_requests collectie (1.2.18) in Firestore te schrijven .
+[ ] (2.5.2) Handhaving Security Rules: Verifiëren dat de Security Rule (1.3.11) allow create toestaat voor anonieme gebruikers op alleen de contact_requests collectie.
+[ ] (2.5.2) Feedback: Implementeren van de 'loading spinner' en de succes-/foutberichten voor de gebruiker na het indienen.
+[ ] (2.5.2) Backend Trigger: Verifiëren dat de onContactRequestCreated Cloud Function (1.4.12) correct wordt geactiveerd en de Nodemailer-e-mail (1.7.4) naar Sales stuurt .
+
+2.6: Authenticatie Flow (Login / Registreren)
+[ ] (2.6.1) Bouw Login Pagina: Creëren van de UI voor de Login-pagina .
+[ ] Implementeren van de Firebase SDK-aanroepen voor E-mail/Wachtwoord, Google en Apple (1.1.1).
+[ ] Implementeren van de "Wachtwoord vergeten?"-link die de requestPasswordReset Cloud Function (1.7.3) aanroept.
+[ ] (2.6.1) Implementatie Routing na Login: Implementeren van de cruciale routing-logica .
+[ ] Moet na login de Custom Claims (1.1.2) lezen en de gebruiker correct redirecten op basis van role: Beheerder/Support naar Dashboard (Deel 4), Admin/Moderator naar Admin UI (Deel 6), Bewoner/Default naar Bewonersapp (Deel 3) .
+[ ] (2.6.2) Bouw Registratie Pagina (Start): Creëren van de startpagina voor de 'wizard' (meerstaps-flow) voor nieuwe Beheerders .
+[ ] Moet URL-parameters (bv. ?plan=...) kunnen lezen van de Tarieven-pagina (2.3.5.3) om de flow vooraf in te vullen .
+[ ] (2.6.3) Flow Stap 1 (Account Creatie): Implementeren van het formulier (Naam, E-mail, Wachtwoord) .
+[ ] onSubmit moet createUserWithEmailAndPassword (1.1.1) aanroepen.
+[ ] Verifiëren dat de onUserCreate Functie (1.4.2) succesvol de default rol (1.1.3) toekent .
+[ ] (2.6.4) Flow Stap 2 (Licentie Keuze): Implementeren van het formulier (VvE-Naam, Planselectie, Slotselectie) . De keuzes moeten worden opgeslagen in de frontend-state.
+[ ] (2.6.5) Flow Stap 3 (Betaling): Implementeren van de betaalpagina.
+[ ] Moet de Stripe/Mollie (iFrame) betaalmodule tonen .
+[ ] Moet een Callable Cloud Function aanroepen om een "Payment Intent" (met userId metadata) aan te maken en de client_secret op te halen .
+[ ] Moet de betaling autoriseren rechtstreeks bij de provider (niet via onze server) .
+[ ] (2.6.6) Flow Stap 4 (Onboarding): Implementeren van het "wachtscherm" (spinner) na succesvolle betaling (2.6.5) .
+[ ] Implementeren van de idTokenResult listener die wacht tot de claims (1.1.2) veranderen naar role: 'beheerder' .
+[ ] Verifiëren dat de processPayment Webhook (1.4.4) alle backend-acties correct uitvoert: tenant (1.2.2) aanmaken, tenant_license (1.2.3) aanmaken, en de gebruiker promoten naar beheerder met de nieuwe tenantId .
+[ ] Zodra de listener (stap 2) de nieuwe claims detecteert, de gebruiker automatisch redirecten naar het Beheerdersdashboard (Deel 4).
+Deel 3: Bewonersapp (Community & Service)
+Dit is de app voor de eindgebruikers (Rollen Default en Bewoner). De TODO's zijn gericht op het bouwen van de dynamische interface, de community-functies (Feed/Chat) en de service-functies (Meldingen/Documenten).
+3.1: App Structuur & Globale Navigatie
+[ ] (3.1.1) State Management Opzetten: Implementeer een globale state-container (bv. Context/Redux) 2.
+[ ] Moet de status bijhouden van: userRecord (Auth-object), customClaims (1.1.2), tenantConfig (1.2.2), en licenseStatus (1.2.3) 3.
+[ ] (3.1.1) Realtime Listeners Opzetten: Implementeer de root-level listeners (onAuthStateChanged voor Auth, onSnapshot voor tenant_licenses) die de globale state (3.1.1) live bijwerken4.
+[ ] (3.1.2) Bouw Authenticatie Flow: Implementeer de opstartlogica die de UI conditioneel rendert op basis van de Auth-status (Scenario A: Niet-ingelogd, Scenario B: Wel-ingelogd) 5.
+[ ] (3.1.2) Implementeer acceptInvite Flow (Scenario C):
+[ ] Bouw logica die de token uit de URL detecteert 6.
+[ ] Zorg dat de app (indien nodig) de gebruiker eerst laat inloggen/registreren 7.
+[ ] Implementeer de aanroep naar de acceptInvite HTTP Function (1.4.6)8.
+[ ] Verifieer dat de idToken listener de nieuwe claims (1.1.2) detecteert en de UI naadloos omzet naar de Bewoner-view (3.1.7)9.
+[ ] (3.1.3) Bouw Globale Footer Navigatie: Implementeer de 'tab bar' met de 5 vaste iconen/labels: Feed, Announcements, Melding Maken, Chats, Account 10.
+[ ] (3.1.4) Implementeer UI Afbakening (Rol 'Default', Niet-ingelogd):
+[ ] Zorg dat tabs (Announcements, Melding, Chats) verborgen/inactief zijn 11.
+[ ] Zorg dat "Account" naar een Login-pagina leidt12.
+[ ] Zorg dat de Feed (3.2) alleen-lezen is13131313.
+[ ] (3.1.5) Implementeer UI Afbakening (Rol 'Default', Wel-ingelogd):
+[ ] Zorg dat de Feed (3.2) volledig actief is14.
+[ ] Zorg dat Announcements (3.3) en Melding Maken (3.4) een "Wachten op uitnodiging" status tonen 15.
+[ ] (3.1.6) Implementeer UI Afbakening (Rol 'Bewoner', Geen Licentie):
+[ ] Zorg dat Feed (3.2) en Chats (3.5) volledig actief zijn16161616.
+[ ] Zorg dat Announcements (3.3) en Melding Maken (3.4) de licentie-gating melding (t('license.no_license')) tonen 17.
+[ ] (3.1.7) Implementeer UI Afbakening (Rol 'Bewoner', Wel Licentie):
+[ ] Verifieer dat alle 5 de tabs volledig functioneel en ontgrendeld zijn 18.
+
+3.2: Footer Nav: Feed (Sociaal)
+[ ] (3.2.1) Bouw Lijstweergave: Implementeer de realtime query (onSnapshot) naar feed_posts (1.2.5), gesorteerd op createdAt met een limit (voor infinite scroll) 19.
+[ ] Toon data (incl. gedenormaliseerde authorName) in .feed-card componenten (ref 0.1.2) 20202020.
+[ ] Verifieer dat allow read: if true; (1.3.5) anonieme reads toestaat 21.
+[ ] (3.2.2) Bouw Post Maken UI: Implementeer de "Nieuw Bericht" UI (knop/modal) 22.
+[ ] UI moet verborgen zijn als de gebruiker niet is ingelogd (check op isAuthenticated(), ref 3.1.4) 23.
+[ ] (3.2.2) Implementeer Post Maken Actie:
+[ ] Upload (optionele) media eerst naar Storage (1.5) 24.
+[ ] add het document aan feed_posts (1.2.5) met gedenormaliseerde authorId, authorName, authorPhotoURL, content, mediaURL, commentCount: 0, en serverTimestamp() 25.
+[ ] (3.2.3) Bouw Post Detailscherm: Implementeer het scherm dat de post toont (3.2.1) en een nieuwe realtime query start naar de feed_comments sub-collectie (1.2.6) 26.
+[ ] (3.2.4) Implementeer Reageren: Bouw het invoerveld dat add naar de feed_comments (1.2.6) sub-collectie uitvoert 27.
+[ ] Veld moet verborgen zijn als gebruiker niet is ingelogd (ref 3.1.4)28.
+[ ] (3.2.5) Implementeer Moderatie (Rapporteer):
+[ ] Toon een "Rapporteer" knop (alleen voor ingelogde gebruikers)29292929.
+[ ] onSubmit (na vragen om reden), add een nieuw document aan de moderation_queue (1.2.20) met contentType, contentId, reporterId, reason, en status: 'nieuw' 30.
+
+3.3: Footer Nav: Announcements (Mededelingen)
+[ ] (3.3.1) Implementeer Licentie Gating Check: Bouw de check die de globale licenseStatus.status (3.1.1) leest. Indien niet active, toon de t('license.no_license') UI en stop verdere uitvoering 31.
+[ ] (3.3.2) Bouw Lijstweergave: (Indien licentie actief) Implementeer de realtime query naar announcements (1.2.7), strikt gefilterd met where('tenantId', '==', customClaims.tenantId) 32.
+[ ] (3.3.3) Bouw Detailscherm: Implementeer het scherm dat de (i18n 0.3.2) content toont 33.
+[ ] Render de interactie-elementen (3.3.4, 3.3.5) conditioneel op basis van allowReactions en isPoll booleans 34.
+[ ] (3.3.4) Implementeer Smiley-interactie: (Indien allowReactions == true)
+[ ] onSubmit (klik op emoji), set de reactie naar announcement_responses/{userId} (1.2.8), waarbij de {userId} als document-ID wordt gebruikt om dubbele reacties te voorkomen 35.
+[ ] (3.3.5) Implementeer Poll-functionaliteit: (Indien isPoll == true)
+[ ] Toon de pollOptions (1.2.7) als stemknoppen 36.
+[ ] onSubmit (stem), set de pollVote naar announcement_responses/{userId} (1.2.8) om dubbel stemmen te voorkomen 37.
+[ ] Bouw de UI die (na het stemmen) de resultaten (percentages) toont, berekend door de announcement_responses (1.2.8) sub-collectie te lezen 38.
+
+3.4: Footer Nav: Melding Maken (Reparaties)
+[ ] (3.4.1) Implementeer Licentie Gating Check: Bouw de identieke licentie-check als 3.3.1. Indien niet active, toon de t('license.no_license') UI 39.
+[ ] (3.4.2) Bouw 'Mijn Meldingen' Overzicht: (Indien licentie actief)
+[ ] Toon de "Nieuwe Melding Maken" knop (linkt naar 3.4.4) 40.
+[ ] Implementeer de realtime query naar reports (1.2.9), strikt gefilterd met where('bewonerId', '==', auth.currentUser.uid) 41.
+[ ] Toon de status (bv. "In Behandeling") als een badge42.
+[ ] (3.4.3) Bouw Melding Detailscherm:
+[ ] Toon alle report details (omschrijving, foto's) 43.
+[ ] Implementeer de "Logboek" UI: een realtime query naar de report_updates sub-collectie (1.2.10) 44.
+[ ] Toon een invoerveld om te reageren (schrijft naar report_updates 1.2.10)45.
+[ ] (3.4.4) Bouw 'Nieuwe Melding' Formulier: 46
+[ ] (3.4.4.1) Implementeer de velden (Titel, Categorie <select>, Omschrijving) 47.
+[ ] (3.4.4.2) Implementeer de foto-upload (camera/galerij) met client-side validatie (type/grootte) 48.
+[ ] (3.4.4.3) Implementeer de onSubmit Afhandeling:
+[ ] Stap A: Eerst media uploaden naar Storage (1.5) (pad: /tenants/{tenantId}/reports/{newReportId}/...) 49.
+[ ] Stap B: Na upload, add het document aan reports (1.2.9) met alle data (tenantId, bewonerId, mediaURLs, status: 'nieuw') 50.
+[ ] (3.4.4.3) Verifieer dat de onReportCreated Cloud Function (1.4.8) correct de Beheerder notificeert 51.
+
+3.5: Footer Nav: Chats (WhatsApp-stijl)
+[ ] (3.5.1) Bouw Chat Overzichtscherm: Implementeer de realtime query naar chats (1.2.11) met where('members', 'array-contains', auth.currentUser.uid) en orderBy('lastMessageTimestamp') 52.
+[ ] (3.5.2) Implementeer Start 1-op-1 Chat:
+[ ] Bouw de zoekbare contactenlijst (query users (1.2.1) where('tenantId', '==', ...)) 53.
+[ ] Filter de lijst client-side op basis van privacySettings.allowDirectMessages (ref 3.6.3.3)54.
+[ ] Implementeer de logica: check of 1-op-1 chat al bestaat; zo niet, add nieuw chats document (1.2.11) 55.
+[ ] (3.5.3) Implementeer Maak Nieuwe Groep: Bouw de multi-select UI (op basis van 3.5.2 lijst) en add een nieuw chats document (1.2.11) met isGroup: true en adminIds 56.
+[ ] (3.5.4) Bouw Chatgesprek Scherm: Implementeer de UI (Header, Berichtenlijst, Invoerveld) 57.
+[ ] (3.5.4.1) Implementeer de realtime chat_messages (1.2.12) query (gepagineerd) 58.
+[ ] (3.5.4.2) Implementeer media versturen (Upload naar Storage pad /tenants/{tenantId}/chats/{chatId}/..., dan add chat_messages doc met mediaURL) 59.
+[ ] (3.5.4.3) Implementeer Polls (Versturen: add chat_messages doc met isPoll: true, pollOptions) 60.
+[ ] (3.5.4.3) Implementeer Polls (Stemmen: update het poll document in chat_messages met arrayUnion op de votes array, zorg voor unieke stem) 61.
+[ ] (3.5.5) Bouw Account/Groep Detailscherm: Bouw de UI die ledenlijst (1.2.11) en actieknoppen toont 62.
+[ ] (3.5.6) Implementeer Groepsbeheer: Toon "Leden Toevoegen/Verwijderen" knoppen conditioneel (alleen als auth.currentUser.uid in adminIds)63.
+[ ] Implementeer update op de members array (arrayUnion / arrayRemove) 64.
+[ ] (3.5.7) Implementeer Blokkeer Functie:
+[ ] Knop "Blokkeer" moet het eigen users document (1.2.1) bijwerken: update({ blockedUsers: arrayUnion(andereUser.uid) })65.
+[ ] Implementeer de client-side logica die inkomende berichten (waar senderId in blockedUsers lijst staat) verbergt 66.
+
+3.6: Footer Nav: Account (Instellingen & Beheer)
+[ ] (3.6.1) Implementeer Profiel Bewerken: Bouw het formulier voor displayName en Avatar67.
+[ ] Avatar upload: put bestand naar Storage (/users/{userId}/profile/avatar.jpg)68.
+[ ] onSubmit: Roep auth.currentUser.updateProfile() (voor Auth) en db.collection('users').doc(uid).update() (voor Firestore 1.2.1) aan 69.
+[ ] (3.6.2) Implementeer Documentenbeheer: (Deze hele sectie is alleen zichtbaar voor Bewoner-rol)70.
+[ ] Toon Quotum (5GB): Lees storageUsedBytes (van 1.2.1 / 1.5.2) en toon "X / 5GB"71.
+[ ] Bouw Tab 'Privé' (Query documents 1.2.13 where('type', '==', 'private'))72.
+[ ] Bouw Tab 'Gedeeld' (Query documents 1.2.13 where('type', '==', 'shared_with_manager'))73.
+[ ] Bouw Upload Flow: Verplichte toggle/keuze "Privé" of "Gedeeld met Beheerder" 74.
+[ ] onSubmit: Upload bestand naar het correcte Storage-pad (.../private/... of .../shared_with_manager/...)75.
+[ ] Verifieer dat onDocumentUpload (1.4.15) de documents (1.2.13) metadata aanmaakt.
+[ ] Verifieer dat dailyLicenseCheck (1.4.13) en dailyCleanup (1.4.14) correct werken.
+[ ] (3.6.3) Implementeer Applicatie-instellingen:
+[ ] (3.6.3.1) Notificatie-toggles: Bouw de toggles (Announcements, Chats, Reports) en sla de booleans op in het users document (1.2.1) 76.
+[ ] (3.6.3.2) Taalvoorkeur: Bouw de taal-dropdown (0.3.3) en sla de keuze (bv. "fr") op in het users document. Moet de i18n-bibliotheek (0.3.1) direct bijwerken.
+[ ] (3.6.3.3) Chat/Privacy-toggles: Bouw de toggles (allowDirectMessages, showInSearch) en sla op in het privacySettings object in het users document (1.2.1) 77.
+[ ] (3.6.4) Implementeer Juridische Links: Bouw de links die statische tekst (Privacybeleid, AV) tonen 78.
+[ ] (3.6.5) Implementeer Uitloggen:
+[ ] Bouw de "Uitloggen" knop79.
+[ ] (Aanbevolen) onClick: Roep een Cloud Function aan die het fcm_token (1.6.1) van dit apparaat uit de fcm_tokens array (1.2.1) verwijdert.
+[ ] onClick (na FCM-verwijdering): Roep auth.signOut() aan80.
+[ ] Verifieer dat de app direct terugvalt naar de 'Default' (Niet-ingelogd) UI (3.1.4) 81.
+Deel 4: Beheerdersdashboard (Web-Interface)
+Dit deel is het 'hart' van het platform voor beheerders. De TODO's zijn gericht op het bouwen van de web-interface voor Beheerder- en Support-rollen, met strikte licentie-afscherming en respect voor de fundamentele regels (Geen Tailwind , CSS "Template" , Functionele Brandguide ).
+4.1: Dashboard Structuur & Authenticatie
+[ ] (4.1.1) Bouw Hoofdlayout: Implementeren van de 'schil' van het dashboard (Header/Sidebar) .
+[ ] (4.1.1) Bouw Sidebar: Implementeren van de verticale navigatiebalk (inklapbaar) met i18n-gelabelde links (bv. t('nav.reports')) naar alle modules (4.2-4.11) .
+[ ] (4.1.1) Bouw Header: Implementeren van de horizontale kopbalk met de naam van de gebruiker, naam van de Tenant (VvE), de Account/Uitloggen-knop (3.6.5), en de i18n Taal-wisselaar (2.1.4) .
+[ ] (4.1.2) Implementeer Toegangscontrole (Gating): Bouwen van de initiële laad-logica die de toegang tot het gehele dashboard controleert voordat de UI wordt getoond.
+[ ] (4.1.2) Check 1 & 2 (Auth & Rol): Implementeer de check op de Custom Claims (1.1.2). Als gebruiker niet is ingelogd (redirect 2.6.1) of role niet beheerder, support of admin is, redirect naar de Bewonersapp (Deel 3).
+[ ] (4.1.2) Check 3 (Licentie-query): Implementeer de realtime onSnapshot-query naar het tenant_licenses document (1.2.3) dat hoort bij de customClaims.tenantId van de gebruiker.
+[ ] (4.1.2) Scenario A (Licentie Actief): Als licenseStatus.status == 'active', render de volledige dashboard-UI (4.1.1, 4.2).
+[ ] (4.1.2) Scenario B (Licentie Niet Actief): Als licenseStatus.status != 'active':
+[ ] Render een volledig scherm "Gated" component ("betaalmuur") die alle modules (behalve 4.11) blokkeert .
+[ ] Toon de melding t('license.expired_title').
+[ ] Zorg dat de enige klikbare actie de knop "Beheer Licentie" is, die naar module 4.11 leidt .
+[ ] (4.1.2) Verificatie Security Rules: Verifiëren dat de Security Rules (1.3.4, 1.3.10) deze UI-gate server-side versterken door ook de licentiestatus te controleren .
+[ ] (4.1.3) Rol-toegang Beheerder: Implementeer de UI-logica die alle modules in de Sidebar (4.1.1) toont als customClaims.role == 'beheerder' (incl. 4.4, 4.7, 4.8, 4.11).
+[ ] (4.1.4) Rol-toegang Support: Implementeer de conditionele rendering in de Sidebar (4.1.1) als customClaims.role == 'support'.
+[ ] Toon de operationele modules: Meldingen (4.3), Announcements (4.5), Agenda (4.9), Chats (4.10), Documenten (4.6).
+[ ] Verberg de gevoelige modules: Bewonersbeheer (4.4), MJOP (4.7), Budgetbeheer (4.8), Licentiebeheer (4.11).
+[ ] (4.1.4) Verificatie Security Rules: Verifiëren dat de Security Rules (1.3.10) de toegang tot de verborgen modules (bv. budgets) server-side blokkeren voor de support-rol.
+
+4.2: Dashboard Home / Overzicht
+[ ] (4.2.1) Bouw Widget "Nieuwe Meldingen": Implementeer de UI-card.
+[ ] Moet de realtime query uitvoeren: reports (1.2.9) where('tenantId', '==', ...) EN where('status', '==', 'nieuw').
+[ ] Moet het aantal (snapshot.size) en een beknopte lijst tonen .
+[ ] (4.2.2) Bouw Widget "Recente Aankondigingen": Implementeer de UI-card (query op announcements 1.2.7).
+[ ] (4.2.3) Bouw Widget "Agenda Overzicht": Implementeer de UI-card (query op agenda_items 1.2.17) where('startTime', '>=', new Date()) .
+[ ] (4.2.4) Bouw Widget "Licentie Status": Implementeer de UI-card.
+[ ] Moet alleen zichtbaar zijn voor de beheerder-rol.
+[ ] Moet data tonen uit de globale state (geladen in 4.1.2): status, expiresAt, en used_slots / total_slots.
+
+4.3: Module: Meldingenbeheer (Ticketsysteem)
+[ ] (4.3.1) Bouw Kanban/Lijstweergave: Implementeer de UI met de kolommen "Nieuw", "In Behandeling", "Afgerond".
+[ ] (4.3.1) Implementeer Query: Bouw de realtime query naar reports (1.2.9) where('tenantId', '==', ...) .
+[ ] (4.3.1) Implementeer UI-logica: Verdeel de (volledige) query-resultaten client-side over de juiste kolommen op basis van het status-veld.
+[ ] (4.3.1) Implementeer Drag & Drop: Voeg 'drag & drop' functionaliteit toe aan de Kanban-kaarten om de status (4.3.3) te wijzigen.
+[ ] (4.3.2) Bouw Detailscherm: Implementeer de modal/detail-view .
+[ ] Toon alle report-details, inclusief de mediaURLs (foto's) .
+[ ] Toon (beperkte) bewoner-details (via get() op users 1.2.1).
+[ ] Toon het 'Logboek' (realtime query naar report_updates 1.2.10), identiek aan de bewoners-view (3.4.3).
+[ ] (4.3.3) Implementeer Actie "Status Wijzigen": Bouw de update-call naar het report (1.2.9) document (getriggerd door dropdown of Drag & Drop) .
+[ ] (4.3.3) Implementeer Actie "Commentaar Plaatsen": Bouw de add-call naar de report_updates (1.2.10) sub-collectie .
+[ ] (4.3.3) Verificatie Notificatie: Zorg dat de onReportUpdated Cloud Function (1.4.9) correct wordt geactiveerd door de statuswijziging en een FCM (1.6) stuurt naar de bewonerId.
+
+4.4: Module: Bewonersbeheer (User Management)
+[ ] (4.4) Rol-check: Verifieer dat deze module volledig verborgen is (en server-side geblokkeerd) voor de support-rol (ref 4.1.4).
+[ ] (4.4.1) Bouw Lijstweergave: Implementeer de realtime query naar users (1.2.1) where('tenantId', '==', ...) EN where('role', '==', 'bewoner') .
+[ ] (4.4.2) Bouw Detailscherm: Implementeer de UI met bewoner-info, de "Verwijder Bewoner" knop (4.4.4) en geïntegreerde lijsten voor hun documents (4.6.2) en reports (3.4.2) .
+[ ] (4.4.3) Bouw 'Uitnodigen' Flow: Implementeer de UI-modal (e-mail, appartementnr) .
+[ ] (4.4.3.1) Implementeer Licentie-check (Client): onSubmit, check eerst used_slots < total_slots uit de globale state (4.1.2). Indien vol, toon t('license.limit_reached') en stop de flow .
+[ ] (4.4.3.2) Aanroep createInvite: (Indien slots vrij) Roep de createInvite Callable Function (1.4.7) aan met roleToAssign: 'bewoner'. Verifieer dat deze functie de licentie-check server-side herhaalt en Nodemailer (1.7.2) triggert .
+[ ] (4.4.4) Bouw 'Verwijderen' Flow: Implementeer de "Verwijder Bewoner" knop met bevestigings-modal .
+[ ] (4.4.4.1) Bouw removeBewonerFromTenant Functie: Creëer een nieuwe Callable Cloud Function.
+[ ] Functie moet de role en tenantId claims van de bewoner resetten naar default en null (Auth 1.1.2).
+[ ] Functie moet het users document (1.2.1) bijwerken.
+[ ] Functie moet used_slots verlagen (FieldValue.increment(-1)) in tenant_licenses (1.2.3).
+
+4.5: Module: Announcements (Prikbord Beheer)
+[ ] (4.5.1) Bouw Lijstweergave: Implementeer de realtime query naar announcements (1.2.7) where('tenantId', '==', ...).
+[ ] (4.5.2) Bouw Editor UI: Implementeer het "Nieuw/Bewerken" formulier.
+[ ] Moet een Rich-Text Editor (WYSIWYG) bevatten voor de content .
+[ ] Moet tabs tonen (NL, FR, DE, ES, EN) voor de meertalige invoer (0.3.2) van title en content .
+[ ] (4.5.2) Implementeer Publicatie-actie: onSubmit, add het document aan announcements (1.2.7), waarbij title en content als i18n-objecten worden opgeslagen .
+[ ] (4.5.2) Verificatie Notificatie: Zorg dat de onAnnouncementCreated Functie (1.4.10) correct activeert en de FCM Topic-message (1.6.3) verstuurt .
+[ ] (4.5.3) Implementeer Opties: Bouw de toggles "Reacties toestaan" (allowReactions) en "Dit is een Poll" (isPoll) .
+[ ] (4.5.3) Implementeer Conditionele UI: Bouw de logica die (als isPoll == true) de allowReactions toggle verbergt en de 'Poll Opties' invoervelden toont.
+[ ] (4.5.4) Bouw Resultatenweergave: Bouw de UI (modal/pagina) die poll-resultaten toont .
+[ ] Implementeer de get()-query naar de announcement_responses (1.2.8) sub-collectie.
+[ ] Implementeer de client-side aggregatie-logica om de stemmen te tellen en percentages te tonen .
+
+4.6: Module: Documentenbeheer (Tenant-niveau)
+[ ] (4.6.1) Bouw Tab "Gedeelde VvE Documenten": Implementeer de UI met een "Upload" zone .
+[ ] (4.6.1) Implementeer Upload Flow (VvE):
+[ ] onSubmit: Upload het bestand naar Storage (1.5) op het tenant-pad: /tenants/{tenantId}/shared_documents/... .
+[ ] onSubmit: Sla de metadata (bestandsnaam, downloadURL) op in een array binnen het tenants (1.2.2) document.
+[ ] (4.6.2) Bouw Tab "Gedeeld door Bewoners": Implementeer de UI.
+[ ] Moet eerst een lijst van bewoners tonen (identiek aan 4.4.1) .
+[ ] onClick (Bewoner): Voer de query uit op documents (1.2.13) where('ownerId', '==', bewonerUid) EN where('type', '==', 'shared_with_manager').
+[ ] (4.6.2) Verificatie Security Rules: Zorg dat de Security Rules (1.3.9 voor Firestore en 1.5.3 voor Storage) deze read-only toegang voor de Beheerder correct afdwingen .
+
+4.7: Module: MJOP (Meerjarenonderhoudsplan)
+[ ] (4.7) Rol-check: Verifieer dat deze module volledig verborgen is (en server-side geblokkeerd) voor de support-rol (ref 4.1.4).
+[ ] (4.7.1) Bouw MJOP UI: Implementeer de data-grid / spreadsheet-interface (geen simpele lijst) .
+[ ] (4.7.1) Implementeer Query: Bouw de realtime query naar mjop_items (1.2.14) where('tenantId', '==', ...).
+[ ] (4.7.1) Implementeer CRUD: Bouw "Nieuw", "Inline Bewerken" (direct in de gridcellen) en "Verwijder" functionaliteit .
+[ ] (4.7.2) Bouw "Nieuw/Bewerken" Formulier: Implementeer het formulier met alle MJOP-velden (component, levensduur, laatste onderhoud, geschatte kosten) .
+[ ] (4.7.3) Implementeer Rapportage/Export: Bouw de "Exporteer als CSV/PDF" knoppen .
+[ ] Genereer de bestanden client-side op basis van de reeds geladen data uit de query (4.7.1).
+
+4.8: Module: Budgetbeheer
+[ ] (4.8) Rol-check: Verifieer dat deze module volledig verborgen is (en server-side geblokkeerd) voor de support-rol (ref 4.1.4).
+[ ] (4.8.1) Bouw "Overzicht Kostenposten" UI:
+[ ] Implementeer de "Jaar-selectie" dropdown .
+[ ] Implementeer de realtime query naar budgets (1.2.15) where('tenantId', ...) EN where('year', ...).
+[ ] Toon allocatedAmount en de berekende velden totalSpent en remaining (vereist data uit 4.8.2) .
+[ ] (4.8.2) Bouw "Transactiebeheer" UI:
+[ ] Implementeer de UI (modal/pagina) die opent bij het klikken op een kostenpost .
+[ ] Implementeer de realtime query naar de transactions sub-collectie (1.2.16) .
+[ ] Bouw het "Nieuwe Transactie" formulier (datum, omschrijving, bedrag) .
+[ ] Implementeer de (optionele) upload van facturen (invoiceURL) naar Storage (pad: /tenants/{tenantId}/invoices/...).
+[ ] (4.8.3) Bouw Rapportage/Visualisatie: Implementeer de UI met Cirkel- en Staafdiagrammen.
+[ ] Implementeer de client-side aggregatie-logica (op data uit 4.8.1/4.8.2) om de grafieken te renderen.
+[ ] Bouw de PDF/CSV export-functionaliteit (vergelijkbaar met 4.7.3).
+
+4.9: Module: Agenda
+[ ] (4.9.1) Bouw Kalender-interface: Implementeer een interactieve kalender-component (bv. FullCalendar) .
+[ ] (4.9.1) Implementeer Query: Bouw de realtime query naar agenda_items (1.2.17) where('tenantId', '==', ...) .
+[ ] (4.9.1) Implementeer Interacties: Bouw 'Drag & Drop' (update startTime/endTime) en 'Klik op datum' (opent 4.9.2).
+[ ] (4.9.2) Bouw "Nieuw/Bewerken" Formulier: Implementeer de modal met velden voor title, description, startTime, endTime, location .
+[ ] (4.9.2) Implementeer Opslaan: Bouw de add en update logica voor agenda_items (1.2.17).
+
+4.10: Module: Chats
+[ ] (4.10.1) Bouw Desktop Chat-interface: Implementeer de 3-koloms layout (Lijst, Gesprek, Details) conform de "Template" (0.1.2) .
+[ ] (4.10.1) Implementeer Kolom 1 (Lijst): Hergebruik de exacte query-logica van 3.5.1 (where('members', 'array-contains', ...)).
+[ ] (4.10.1) Implementeer Kolom 2 (Gesprek): Hergebruik de exacte logica van 3.5.4 (realtime chat_messages query, media-upload (1.5.4), poll-creatie (3.5.4.3)).
+[ ] (4.10.2) Implementeer "Starten Gesprekken":
+[ ] Bouw de zoek-UI (query users 1.2.1 where('tenantId', ...)).
+[ ] Hergebruik de 1-op-1 (3.5.2) en Groeps-creatie (3.5.3) logica .
+
+4.11: Module: Instellingen & Licentiebeheer
+[ ] (4.11) Rol-check: Verifieer dat deze module volledig verborgen is (en server-side geblokkeerd) voor de support-rol (ref 4.1.4).
+[ ] (4.11.1) Bouw "Tenant Details" Formulier: Implementeer het formulier om het tenants (1.2.2) document bij te werken .
+[ ] (4.11.2) Bouw "Support Rollen Beheer": Implementeer de UI (lijst + 'Uitnodigen' knop) .
+[ ] onClick ('Uitnodigen'): Roep de createInvite Functie (1.4.7) aan met roleToAssign: 'support'. Verifieer dat dit geen licentie-slot check (4.4.3.1) vereist .
+[ ] (4.11.3) Bouw "Huidige Status" UI: Implementeer de read-only weergave van de licentie-data (uit globale state 4.1.2).
+[ ] (4.11.4) Bouw "Up/Downgrade" Flow: Implementeer de UI (slider/input voor nieuw aantal slots) .
+[ ] onSubmit: Roep de manageSubscription Callable Function (1.4.5) aan .
+[ ] Implementeer de pagina-redirect naar de (Stripe/Mollie) portal-URL die de functie teruggeeft.
+[ ] Verifieer de volledige webhook-cyclus: Betaling in portal -> processPayment (1.4.4) triggert -> tenant_licenses (1.2.3) update total_slots -> Dashboard UI (4.11.3, 4.2.4) update realtime .
+Deel 5: Beheerdersapp (Mobiel Dashboard)
+Dit deel is een mobiele 'schil' van Deel 4 en moet maximale code-herbruikbaarheid hebben. De TODO's zijn gericht op het creëren van de native app-container, het hergebruiken van de dashboard-logica (Deel 4) in een mobile-first "Template" (0.1.2), en het integreren van native pushnotificaties.
+5.1: App Architectuur & Code Sharing
+[ ] (5.1.1) Implementatie Mobile-first "Template": Pas de Globale CSS "Template" (0.1.2) toe op de native componenten (met strikt Tailwind-verbod 0.1.1) .
+[ ] Vertaal de web-layout (Deel 4) naar native/mobiele patronen (bv. Sidebar (4.1.1) wordt een Tab-bar of Hamburger-menu, Kanban (4.3.1) wordt een 'stacked list').
+[ ] (5.1.2) Hergebruik Backend-logica: Zorg dat de mobiele app (Deel 5) en de web-app (Deel 4) dezelfde gedeelde logica-laag importeren voor alle Firestore-queries en Functie-aanroepen (DRY-principe) .
+
+5.2: Authenticatie & Licentie Gating (Mobiel)
+[ ] (5.2) Implementeer Mobiele Toegangscontrole: Implementeer exact dezelfde opstart-flow als het web-dashboard (4.1.2) .
+[ ] Check 1 & 2 (Auth & Rol): onAuthStateChanged-check. Indien niet ingelogd, toon mobiel Login-scherm. Indien role niet beheerder of support is, toon foutmelding "Deze app is alleen voor beheerders" .
+[ ] Check 3 & 4 (Licentie): Voer de onSnapshot-query uit op tenant_licenses (1.2.3).
+[ ] (Scenario A): Indien status == 'active', render de mobiele app-navigatie (5.4 e.v.).
+[ ] (Scenario B): Indien status != 'active', render het volledige scherm "Gated" component (4.1.2) met alleen de knop "Beheer Licentie" (5.11).
+
+5.3: Push Notificatie Integratie (FCM)
+[ ] (5.3) Implementatie Token Beheer: Bouw de logica in de mobiele app.
+[ ] Vraag om push-toestemming (iOS/Android) na succesvolle login (5.2).
+[ ] Sla het verkregen FCM-token (1.6.1) op in de fcm_tokens array in het users/{beheerderId} document (1.2.1).
+[ ] (5.3.1) Verificatie Notificaties reports: Test dat de onReportCreated Functie (1.4.8) succesvol een pushnotificatie stuurt naar de ingelogde Beheerdersapp.
+[ ] (5.3.2) Verificatie Notificaties chat_messages: Test dat de onChatMessageCreated Functie (1.4.11) succesvol een pushnotificatie stuurt .
+
+5.4: Mobiele Implementatie: Dashboard Home (Compact)
+[ ] (5.4) Bouw Mobiel Dashboard: Implementeer de UI als een verticale lijst van 'cards' (geen grid) .
+[ ] (5.4) Implementeer Widgets: Bouw de mobiele 'card'-versies van:
+"Nieuwe Meldingen" (4.2.1) .
+"Licentie Status" (4.2.4) (alleen voor beheerder-rol).
+"Aankomende Agenda" (4.2.3).
+"Recente Mededelingen" (4.2.2).
+[ ] (5.4) Hergebruik Queries: Zorg dat deze widgets de exacte query-logica van Deel 4.2 hergebruiken (ref 5.1.2).
+
+5.5: Mobiele Implementatie: Meldingenbeheer (Volledig)
+[ ] (5.5) Bouw Mobiel Ticketsysteem:
+[ ] Implementeer de UI niet als Kanban (4.3.1), maar als een lijstweergave met tabs ("Nieuw", "In Behandeling", "Afgerond").
+[ ] Bouw het native detailscherm (4.3.2) dat opent bij het tikken op een melding.
+[ ] Zorg dat alle acties (4.3.3) aanwezig zijn in het detailscherm: "Wijzig Status" dropdown en "Commentaar Plaatsen" invoerveld.
+
+5.6: Mobiele Implementatie: Bewonersbeheer (Incl. Uitnodigen)
+[ ] (5.6) Rol-check: Verifieer dat deze module volledig verborgen is voor de support-rol (ref 4.1.4).
+[ ] (5.6) Bouw UI: Implementeer de mobiele, doorzoekbare lijst (4.4.1) en het detailscherm (4.4.2) .
+[ ] (5.6) Implementeer 'Uitnodigen' Flow: Bouw de "Bewoner Uitnodigen" knop (+).
+[ ] Zorg dat de knop de volledige flow (4.4.3) activeert: de client-side licentie-check (4.4.3.1) en de aanroep naar de createInvite Functie (4.4.3.2).
+
+5.7: Mobiele Implementatie: Announcements Beheer
+[ ] (5.7) Bouw UI: Implementeer de mobiele lijst (4.5.1) en het "Nieuw/Bewerken" formulier (4.5.2) .
+[ ] (5.7) Implementeer Editor: Integreer een native mobiele Rich-Text Editor voor de content.
+[ ] (5.7) Implementeer Opties: Zorg dat de toggles voor "Reacties toestaan" en "Poll aanmaken" (4.5.3) en de "Resultaten Bekijken" (4.5.4) UI aanwezig en functioneel zijn.
+
+5.8: Mobiele Implementatie: Chats (Volledig)
+[ ] (5.8) Bouw Mobiele Chat UI: Implementeer de chat-interface als een native versie van Deel 3.5 (niet Deel 4.10) .
+[ ] (5.8) Implementeer Layout: Bouw de twee-schermen layout: Scherm 1 (Chatlijst, 3.5.1) en Scherm 2 (Gesprek, 3.5.4) .
+[ ] (5.8) Implementeer Acties: Zorg dat "Nieuwe Chat" (3.5.2) en "Nieuwe Groep" (3.5.3) volledig functioneel zijn.
+
+5.9: Mobiele Implementatie: Agenda (Read-only)
+[ ] (5.9) Bouw UI: Implementeer de Agenda (4.9) als een alleen-lezen (read-only) module.
+[ ] (5.9) Implementeer Weergave: Toon een mobiel-vriendelijke kalender (4.9.1) of een simpele 'agenda-lijstweergave'.
+[ ] (5.9) Beperk Functionaliteit: Verberg alle 'Drag & Drop', "Nieuw", en "Bewerken" knoppen. Tappen op een item toont alleen de details (4.9.2).
+
+5.10: Mobiele Implementatie: Documenten (Read-only)
+[ ] (5.10) Bouw UI: Implementeer de Documenten-module (4.6) als alleen-lezen (read-only).
+[ ] (5.10) Tab 1 (VvE Docs): Toon de lijst (4.6.1) met alleen download/open-functionaliteit. Verberg "Upload/Verwijder".
+[ ] (5.10) Tab 2 (Bewoner Docs): Toon de lijst van bewoners (4.6.2) en sta het alleen-lezen (downloaden/openen) van hun gedeelde bestanden toe.
+
+5.11: Mobiele Implementatie: Instellingen (Beperkt)
+[ ] (5.11) Bouw Instellingen UI: Implementeer een beperkte versie van module 4.11.
+[ ] (5.11) Implementeer Volledige Functies:
+[ ] "Tenant Details Bewerken" (4.11.1).
+[ ] "Support Rollen Uitnodigen/Beheren" (4.11.2).
+[ ] (5.11) Implementeer Cruciale Functies (Licentie):
+[ ] "Licentiebeheer" (4.11.3) moet de status tonen.
+[ ] De "Abonnement Wijzigen" knop (4.11.4) moet functioneel zijn, de manageSubscription Functie (1.4.5) aanroepen, en de systeembrowser van de telefoon openen naar de betaalportal. Dit is essentieel voor de "Gated" flow (5.2) .
+[ ] (5.11) Verberg Complexe Modules: Verifieer dat MJOP (4.7) en Budgetbeheer (4.8) volledig verborgen zijn in de mobiele navigatie.
+Deel 6: Platform Beheer (Admin & Moderatie Interfaces)
+Dit deel is de interne, hoog-beveiligde 'controlekamer' voor platform-eigenaren (Admin) en 'gatekeepers' (Moderator) . De TODO's zijn gericht op het bouwen van een volledig gescheiden web-interface die opereert boven de individuele tenants.
+6.1: Architectuur: Gescheiden, Hoog-beveiligde Web-interface
+[ ] (6.1) Hosting Opzetten: Configureren van Firebase Hosting voor een apart, niet-geïndexeerd subdomein (bv. admin.flatchat360.com).
+[ ] (6.1) Aparte Codebase: Creëren van een volledig gescheiden frontend-repository/project voor deze interface.
+[ ] (6.1) Implementeer Strikte Toegangscontrole: Bouwen van de onAuthStateChanged-check in de app-container die onmiddellijk de Custom Claims (1.1.2) leest.
+[ ] Als role niet admin EN niet moderator is, forceer auth.signOut() en toon een "Toegang Geweigerd" scherm.
+
+6.2: Interface: Admin (Rol: Admin)
+[ ] (6.2) UI Afbakening: Zorgen dat de UI-componenten van 6.2 alleen zichtbaar zijn als customClaims.role == 'admin'.
+[ ] (6.2.1) Bouw Admin Dashboard: Implementeren van het 'KPI'-dashboard.
+[ ] Implementeer de platform-brede aggregatie-queries (bv. getCountFromServer() op users en tenants , en een som van used_slots ).
+[ ] (6.2.2) Bouw Tenant Beheer: Implementeren van een doorzoekbare "super-tabel" van alle documenten in de tenants (1.2.2) collectie .
+[ ] Implementeer de "Bekijk als Beheerder" (Impersonate) functionaliteit (via een custom token).
+[ ] Implementeer de UI voor directe (rauwe) bewerking van tenant_licenses (1.2.3) (bv. expiresAt, total_slots handmatig aanpassen).
+[ ] (6.2.3) Bouw Handmatige Beheerder Onboarding: Implementeer de UI-flow (formulier).
+[ ] Creëer een Callable Cloud Function (adminCreateTenant) die (met admin-rechten) de tenant (1.2.2) en tenant_licenses (1.2.3) aanmaakt.
+[ ] Zorg dat deze functie de createInvite Functie (1.4.7) aanroept met roleToAssign: 'beheerder' en de zojuist aangemaakte tenantId .
+[ ] (6.2.4) Bouw Gebruikersbeheer: Implementeer een doorzoekbare "super-tabel" van alle documenten in de users (1.2.1) collectie .
+[ ] Implementeer UI voor directe (rauwe) bewerking van users-documentvelden.
+[ ] (6.2.5) Bouw Rol Promotie/Demotie: Implementeer de "Beheer Rollen" UI (modal) binnen 6.2.4 .
+[ ] Creëer een Callable Cloud Function (adminSetUserRole) die valideert dat de aanroeper admin is.
+[ ] Functie moet admin.auth().setCustomUserClaims() aanroepen om de role (1.1.2) in Auth te wijzigen.
+[ ] Functie moet ook het role-veld in het users document (1.2.1) bijwerken.
+[ ] (6.2.6) Implementeer Betalingsdashboard: Implementeer dit als een externe, beveiligde link naar het native Stripe/Mollie dashboard (geen herbouw) .
+[ ] (6.2.7) Bouw Globale Systeemlogs: Implementeer een alleen-lezen lijstweergave van de audit_logs (1.2.19) collectie, gesorteerd op timestamp .
+[ ] Verifieer de Security Rule (1.3.11): allow read: if isRole('admin'); allow write: if false; .
+[ ] (6.2.8) Bouw Globale Announcements: Implementeer de Rich-Text Editor UI.
+[ ] onSubmit: add het document aan een nieuwe collectie (bv. platform_announcements).
+[ ] Implementeer een onSnapshot-listener in de andere apps (Deel 3, 4, 5) die op deze collectie luistert en een globale banner toont.
+[ ] (6.2.9) Implementeer Klaviyo Beheer: Implementeer dit als een externe, beveiligde link naar het native Klaviyo dashboard .
+
+6.3: Interface: Moderator (Rol: Moderator)
+[ ] (6.3) UI Afbakening: Zorgen dat de UI-componenten van 6.3 zichtbaar zijn voor moderator en admin, maar dat de Admin-modules (6.2) verborgen zijn voor de moderator.
+[ ] (6.3.1) Bouw Moderator Dashboard: Implementeer de standaardpagina als een 'to-do'-lijst.
+[ ] Query: moderation_queue (1.2.20) where('status', '==', 'nieuw').
+[ ] (6.3.2) Bouw Content Beoordeling UI: Bouw de modal die de gerapporteerde content (contentType, contentId) en de reden (reason) toont.
+[ ] Implementeer de get()-call die de originele feed_post (1.2.5) of chat_message (1.2.12) ophaalt en toont .
+[ ] (6.3.3) Implementeer Moderatie-acties: Bouw de knoppen "Verwerp Rapport" en "Verwijder Content" .
+[ ] Actie "Verwerp": update het moderation_queue document naar status: 'verworpen'.
+[ ] Actie "Verwijder": update status naar status: 'verwijderd' EN roep een Callable Cloud Function (moderatorDeleteContent) aan.
+[ ] Creëer de moderatorDeleteContent Functie die (na validatie moderator-rol) de originele content (bv. feed_posts/{postId}) 'hard delete'.
+[ ] (6.3.4) Implementeer Gebruikerssancties: Bouw de "Sanctioneer Gebruiker" UI (modal met opties "Tijdelijke Ban" en "Permanente Ban") .
+[ ] onSubmit: Roep een Callable Function aan die het users document (1.2.1) van de overtreder bijwerkt met isBanned: true of bannedUntil: [Timestamp].
+[ ] (Cruciaal): Update alle allow write Security Rules (1.3) om te controleren op deze isBanned vlag (bv. if !getUserData(request.auth.uid).isBanned ...).
+[ ] (6.3.5) Implementeer Support Ticket Interface: Bouw de "Contactverzoeken" tab.
+[ ] Implementeer de query naar de contact_requests (1.2.18) collectie.
+[ ] Implementeer de update functionaliteit om de status (bv. naar 'opgevolgd') te wijzigen.
+[ ] Verifieer de Security Rule (1.3.11) die read/update toestaat voor moderator op deze collectie.
+

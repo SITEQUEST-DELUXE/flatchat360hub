@@ -1,0 +1,16 @@
+{
+  "name": "flatchat360-monorepo",
+  "version": "1.0.0",
+  "description": "Monorepo for the FlatChat360 ecosystem, containing all frontend apps and backend services.",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "husky": "^8.0.0"
+  }
+}
