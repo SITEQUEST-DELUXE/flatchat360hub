@@ -1,0 +1,12 @@
+{
+  "name": "@flatchat360/shared-i18n",
+  "version": "1.0.0",
+  "description": "Shared i18n resources for FlatChat360",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

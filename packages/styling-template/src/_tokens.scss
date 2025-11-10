@@ -31,3 +31,23 @@
   --border-width: 1px;
   --border-radius: 0.25rem;
 }
+
+[data-theme="dark"] {
+  // Dark Mode Kleurenpalet
+  --color-primary: #0d6efd;
+  --color-secondary: #adb5bd;
+  --color-success: #198754;
+  --color-danger: #dc3545;
+  --color-warning: #ffc107;
+  --color-info: #0dcaf0;
+  --color-light: #495057;
+  --color-dark: #f8f9fa;
+  --color-white: #212529;
+  --color-black: #ffffff;
+
+  // Dark mode specifieke kleuren
+  --color-background: #121212;
+  --color-surface: #1e1e1e;
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #a0a0a0;
+}

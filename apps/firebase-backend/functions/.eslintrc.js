@@ -11,6 +11,7 @@ module.exports = {
     "plugin:import/typescript",
     "google",
     "plugin:@typescript-eslint/recommended",
+    "@flatchat360/eslint-config",
   ],
   parser: "@typescript-eslint/parser",
   parserOptions: {

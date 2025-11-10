@@ -87,3 +87,26 @@ Privacy and data protection are not afterthoughts; they are core architectural p
         -   `firestore.rules`: The database security rules.
 
 By adhering to these guidelines, we build a platform that is not only functional and maintainable but also secure and trustworthy for our users.
+
+## 4. Tone of Voice (Ref: 0.4.4)
+
+To maintain brand consistency across our different applications, we adhere to specific "Tones of Voice" for all user-facing text. All content must be written in the appropriate tone for its target audience. The i18n keys are structured to reflect this.
+
+### 4.1. Marketing Site (`marketing` keys)
+- **Tone:** Wervend, Energiek, en Professioneel.
+- **Goal:** To attract and convert new customers (property managers). The language should be confident, highlight benefits, and build trust.
+- **Example:** "The Future of Property Management is Here."
+
+### 4.2. Bewoners-app (`residentApp` keys)
+- **Tone:** Vriendelijk, Behulpzaam, en Laagdrempelig.
+- **Goal:** To provide a smooth and pleasant experience for residents. The language should be simple, clear, and welcoming.
+- **Example:** "Welcome, Jan! Have an issue? Let us know, and we'll get right on it."
+
+### 4.3. Beheerdersdashboard (`managerDashboard` keys)
+- **Tone:** Functioneel, Direct, en Duidelijk.
+- **Goal:** To enable efficient management. The language should be unambiguous, concise, and action-oriented. Avoid jargon where possible, but prioritize clarity and precision.
+- **Example:** "Request Management", "Financial Overview".
+
+## 5. Testbeleid (Ref: 0.5.2)
+
+Om de stabiliteit en betrouwbaarheid van het platform te garanderen, is het verplicht om adequate tests te schrijven voor nieuwe features en bugfixes. De CI/CD-pijplijn bevat een `pnpm test` stap die alle tests in de monorepo uitvoert. Een pull request zal automatisch geblokkeerd worden als een of meerdere tests falen. Dit zorgt ervoor dat ongeteste of falende code de `main` branch nooit kan bereiken.

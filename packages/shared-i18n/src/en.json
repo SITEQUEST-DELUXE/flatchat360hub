@@ -1,0 +1,35 @@
+{
+  "marketing": {
+    "heroTitle": "The Future of Property Management is Here.",
+    "heroSubtitle": "Streamline operations, enhance communication, and build thriving communities with FlatChat360.",
+    "ctaButton": "Get Started for Free"
+  },
+  "residentApp": {
+    "welcomeMessage": "Welcome, {{name}}!",
+    "newRequestPrompt": "Have an issue? Let us know, and we'll get right on it.",
+    "feedTitle": "Your Community Feed"
+  },
+  "managerDashboard": {
+    "requests": {
+      "title": "Request Management",
+      "new": "New",
+      "inProgress": "In Progress",
+      "resolved": "Resolved"
+    },
+    "finances": {
+      "title": "Financial Overview"
+    }
+  },
+  "common": {
+    "buttons": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "submit": "Submit",
+      "delete": "Delete"
+    },
+    "status": {
+      "loading": "Loading...",
+      "error": "An error occurred."
+    }
+  }
+}

@@ -48,36 +48,36 @@ TODO: DEEL 0: FUNDERING & TECHNISCHE GRONDSLAGEN
 [x] Stel het proces in voor verplichte security reviews (zie 0.5.4) voor alle features die PII (Personally Identifiable Information) verwerken27.
 
 0.3: Build & Deployment
-[ ] CI/CD Pijplijn (GitHub Actions) (0.3.1):
-[ ] Configureer een GitHub Actions-workflow als "poortwachter" die automatisch triggert op push of pull_request naar de main branch28.
-[ ] Voeg de pnpm lint stap toe om code-stijl (0.5.1) te controleren29.
-[ ] Voeg de pnpm test stap toe om alle tests (0.5.2) uit te voeren30.
-[ ] Voeg de pnpm audit stap toe om te controleren op kwetsbaarheden (0.2.3)31.
-[ ] (Cruciale Veiligheidstaak) Implementeer een custom script ("Tailwind Verbod Check") dat de codebase scant op verboden utility-syntax (0.2.1) en de build laat falen als deze wordt gevonden32323232.
-[ ] Voeg de pnpm build stap toe die alle 6 applicaties bouwt33.
-[ ] Configureer de firebase deploy stap (voor hosting en backend) zodat deze alleen wordt uitgevoerd als alle voorgaande 5 stappen succesvol zijn34.
-[ ] Firebase Hosting Multi-Site Configuratie (0.3.2):
-[ ] Configureer het firebase.json bestand om de verschillende build-outputs (van 0.1.2) te koppelen aan hun unieke subdomeinen voor een schone scheiding35.
-[ ] Koppel marketing-site aan flatchat360.com36.
-[ ] Koppel beheerders-dashboard aan dashboard.flatchat360.com37.
-[ ] Koppel admin-paneel aan admin.flatchat360.com38.
-[ ] Build Output Configuratie (0.3.3):
-[ ] Zorg ervoor dat de outDir (build output map) in de vite.config.ts (voor dashboards) en next.config.mjs (voor marketing site) exact overeenkomt met de paden die Firebase Hosting (0.3.2) verwacht in de firebase.json39.
+[x] CI/CD Pijplijn (GitHub Actions) (0.3.1):
+[x] Configureer een GitHub Actions-workflow als "poortwachter" die automatisch triggert op push of pull_request naar de main branch28.
+[x] Voeg de pnpm lint stap toe om code-stijl (0.5.1) te controleren29.
+[x] Voeg de pnpm test stap toe om alle tests (0.5.2) uit te voeren30.
+[x] Voeg de pnpm audit stap toe om te controleren op kwetsbaarheden (0.2.3)31.
+[x] (Cruciale Veiligheidstaak) Implementeer een custom script ("Tailwind Verbod Check") dat de codebase scant op verboden utility-syntax (0.2.1) en de build laat falen als deze wordt gevonden32323232.
+[x] Voeg de pnpm build stap toe die alle 6 applicaties bouwt33.
+[x] Configureer de firebase deploy stap (voor hosting en backend) zodat deze alleen wordt uitgevoerd als alle voorgaande 5 stappen succesvol zijn34.
+[x] Firebase Hosting Multi-Site Configuratie (0.3.2):
+[x] Configureer het firebase.json bestand om de verschillende build-outputs (van 0.1.2) te koppelen aan hun unieke subdomeinen voor een schone scheiding35.
+[x] Koppel marketing-site aan flatchat360.com36.
+[x] Koppel beheerders-dashboard aan dashboard.flatchat360.com37.
+[x] Koppel admin-paneel aan admin.flatchat360.com38.
+[x] Build Output Configuratie (0.3.3):
+[x] Zorg ervoor dat de outDir (build output map) in de vite.config.ts (voor dashboards) en next.config.mjs (voor marketing site) exact overeenkomt met de paden die Firebase Hosting (0.3.2) verwacht in de firebase.json39.
 
 0.4: Globale Strategieën (i18n & Theming)
-[ ] Architectuur Internationalisatie (0.4.1):
-[ ] Maak het package @flatchat360/shared-i18n aan40.
-[ ] Vul dit package met gedeelde JSON-bestanden voor vertalingen (bv. buttons.save)41.
-[ ] Implementeer i18next als het standaard i18n-framework in alle frontend-apps, en zorg dat ze de JSONs uit het gedeelde package laden42.
-[ ] i18n Fallback Strategie (0.4.2):
-[ ] Implementeer de 4-staps i18n fallback-strategie voor nieuwe gebruikers: (1) Expliciet ingestelde taal (indien aanwezig), ANDERS (2) Gedetecteerde Browser/OS-taal, ANDERS (3) Gedetecteerde Geo-IP taal, ANDERS (4) Fallback naar Engels (EN)43.
-[ ] Architectuur Theming (0.4.3):
-[ ] Voeg in de @flatchat360/styling-template (0.2.2) CSS Variabelen (Design Tokens) toe voor zowel :root (light mode) als [data-theme="dark"] (dark mode)44.
-[ ] Implementeer de useTheme hook in @flatchat360/shared-logic (0.1.3) die de gebruikersvoorkeur (Systeem, Dark, Light) beheert en het data-theme attribuut op de <html> tag aanpast45.
-[ ] Tone of Voice & Brandguides (0.4.4):
-[ ] Zorg ervoor dat de inhoud van de i18n-keys (0.4.1) voor de Marketing site (Deel 2) wervend, energiek en professioneel is46.
-[ ] Zorg ervoor dat de i18n-keys voor de Bewoners-app (Deel 3) vriendelijk, behulpzaam en laagdrempelig zijn47474747.
-[ ] Zorg ervoor dat de i18n-keys voor het Beheerdersdashboard (Deel 4) functioneel, direct en duidelijk zijn48484848.
+[x] Architectuur Internationalisatie (0.4.1):
+[x] Maak het package @flatchat360/shared-i18n aan40.
+[x] Vul dit package met gedeelde JSON-bestanden voor vertalingen (bv. buttons.save)41.
+[x] Implementeer i18next als het standaard i18n-framework in alle frontend-apps, en zorg dat ze de JSONs uit het gedeelde package laden42.
+[x] i18n Fallback Strategie (0.4.2):
+[x] Implementeer de 4-staps i18n fallback-strategie voor nieuwe gebruikers: (1) Expliciet ingestelde taal (indien aanwezig), ANDERS (2) Gedetecteerde Browser/OS-taal, ANDERS (3) Gedetecteerde Geo-IP taal, ANDERS (4) Fallback naar Engels (EN)43.
+[x] Architectuur Theming (0.4.3):
+[x] Voeg in de @flatchat360/styling-template (0.2.2) CSS Variabelen (Design Tokens) toe voor zowel :root (light mode) als [data-theme="dark"] (dark mode)44.
+[x] Implementeer de useTheme hook in @flatchat360/shared-logic (0.1.3) die de gebruikersvoorkeur (Systeem, Dark, Light) beheert en het data-theme attribuut op de <html> tag aanpast45.
+[x] Tone of Voice & Brandguides (0.4.4):
+[x] Zorg ervoor dat de inhoud van de i18n-keys (0.4.1) voor de Marketing site (Deel 2) wervend, energiek en professioneel is46.
+[x] Zorg ervoor dat de i18n-keys voor de Bewoners-app (Deel 3) vriendelijk, behulpzaam en laagdrempelig zijn47474747.
+[x] Zorg ervoor dat de i18n-keys voor het Beheerdersdashboard (Deel 4) functioneel, direct en duidelijk zijn48484848.
 
 0.5: Fundamentele Ontwikkelregels
 [ ] Gedeelde Code Stijl (ESLint) (0.5.1):

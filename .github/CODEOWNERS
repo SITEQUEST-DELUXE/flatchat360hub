@@ -1,0 +1,7 @@
+# This file designates a required reviewer for all pull requests that modify
+# critical PII-sensitive files, enforcing our AVG/GDPR compliance protocol.
+
+# AVG/GDPR Compliance (0.5.4)
+/packages/shared-types/ @security-lead
+/apps/firebase-backend/src/api/ @security-lead
+firestore.rules @security-lead
