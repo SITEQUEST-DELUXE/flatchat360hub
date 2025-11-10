@@ -1,0 +1,62 @@
+name: Validate and Deploy (Poortwachter)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Lint code
+        run: pnpm lint
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Audit for vulnerabilities
+        run: pnpm audit
+
+      - name: Tailwind Verbod Check
+        run: |
+          if grep -r -E 'flex|mb-4|text-lg|py-2|px-4|rounded|shadow' apps/; then
+            echo "ERROR: Verboden utility-classes gevonden in de codebase."
+            echo "Styling moet strikt via de semantische klassen in @flatchat360/styling-template verlopen."
+            echo "Raadpleeg het STYLING-FLATCHAT360 document voor de correcte werkwijze."
+            exit 1
+          else
+            echo "Tailwind Verbod Check geslaagd: geen verboden utility-classes gevonden."
+          fi
+
+      - name: Build all applications
+        run: pnpm build
+
+      - name: Deploy to Firebase Hosting
+        if: github.ref == 'refs/heads/main' && success()
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLATCHAT360 }}'
+          projectId: flatchat360
+          channelId: live

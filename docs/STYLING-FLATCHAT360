@@ -1,234 +1,115 @@
-CSS Styleguide
-FlatChat360 Tekstuele Stijlgids (v1.0)
-Inleiding
-Dit document is de officiële tekstuele styling gids (de "Globale CSS Template" zoals gedefinieerd in document 0.1.2) voor het gehele FlatChat360-ecosysteem. Het doel is om 100% visuele consistentie, onderhoudbaarheid en professionaliteit te garanderen voor alle frontend-applicaties, inclusief de Marketingwebsite, de Bewonersapp en de Beheerdersdashboards.
-Protocol: Deze gids is gebaseerd op een semantisch CSS-systeem. Alle stijlen worden toegepast via CSS-variabelen (Design Tokens) en vooraf gedefinieerde, semantische klassen (bijv. .card, .button-accent).
-Strikt Verbod (Ref 0.1.1): Het gebruik van utility-first frameworks zoals Tailwind CSS is niet toegestaan. Het toevoegen van utility-classes (zoals mb-4, flex, text-lg) aan HTML/JSX is verboden. Ontwikkelaars dienen de semantische klassen en CSS-variabelen uit dit document te gebruiken.
-Deel 1: Fundamenten (Design Tokens)
-Dit zijn de atomaire waarden waarop de gehele UI is gebouwd. Alle CSS moet naar deze variabelen verwijzen.
-1.1 Kleurenpalet
-Het palet is ontworpen voor een professionele, heldere en toegankelijke uitstraling.
-Hoofdkleuren
-Primair (Donker): #1E293B
-Gebruik: Voor donkere, contrasterende elementen zoals de hoofd-sidebar van het dashboard.
-Variabel: --color-primary
-Accent: #7732ff
-Gebruik: De primaire actiekleur. Voor alle knoppen, links, actieve navigatie-items en focus-states.
-Variabel: --color-accent
-Accent (Hover): #6228d0
-Gebruik: De hover-state voor alle --color-accent elementen.
-Variabel: --color-accent-hover
-Accent (Secundair): #38BDF8
-Gebruik: Voor secundaire, minder belangrijke highlights of informatieve iconen.
-Variabel: --color-accent-secondary
-Accent (Licht): #ede6ff
-Gebruik: Als lichte achtergrond voor geselecteerde items (bijv. tabel-hover) of de focus-shadow van formulieren.
-Variabel: --color-accent-light
-Neutrale & Tekstkleuren
-Achtergrond: #F1F5F9
-Gebruik: De standaard achtergrondkleur voor alle pagina's (body).
-Variabel: --color-background
-Wit (Kaarten): #FFFFFF
-Gebruik: De achtergrondkleur voor alle content-containers, zoals .card, .widget, en .modal-dialog.
-Variabel: --color-white
-Tekst (Koppen): #1E293B
-Gebruik: Voor alle koppen (H1-H6) en andere zwaar-gelaagde tekst (bijv. .widget-title).
-Variabel: --color-text-heading
-Tekst (Body): #475569
-Gebruik: De standaardkleur voor alle paragrafen en body-tekst.
-Variabel: --color-text-body
-Tekst (Subtiel): #94A3B8
-Gebruik: Voor placeholders, timestamps, en inactieve navigatie-links.
-Variabel: --color-text-subtle
-Functionele Kleuren
-Borders:
-Standaard: #E2E8F0 (Variabel: --color-border)
-Donker: #334155 (Variabel: --color-border-dark)
-Status: Success: #22c55e (Variabel: --color-success)
-Achtergrond: #ECFDF5 (Variabel: --color-success-bg)
-Status: Info: #3b82f6 (Variabel: --color-info)
-Achtergrond: #EFF6FF (Variabel: --color-info-bg)
-Status: Warning: #f59e0b (Variabel: --color-warning)
-Achtergrond: #FFFBEB (Variabel: --color-warning-bg)
-Status: Error: #ef4444 (Variabel: --color-error)
-Achtergrond: #FEF2F2 (Variabel: --color-error-bg)
-1.2 Typografie
-Lettertype: 'Poppins', sans-serif (Variabel: --font-family-primary)
-Gewichten (Weights):
-Regular: 400 (Variabel: --font-weight-regular)
-Medium: 500 (Variabel: --font-weight-medium)
-Bold: 700 (Variabel: --font-weight-bold)
-Black: 800 (Variabel: --font-weight-black)
-Regelhoogte:
-Koppen: 1.3 (Variabel: --line-height-heading)
-Body: 1.7 (Variabel: --line-height-body)
-Lettergroottes
---font-size-h1: 2.25rem (36px)
---font-size-h2: 1.875rem (30px)
---font-size-h3: 1.5rem (24px)
---font-size-h4: 1.125rem (18px)
---font-size-body: 1rem (16px)
---font-size-sm: 0.875rem (14px)
-1.3 Spatiëring & Layout
-Een "T-shirt" maatsysteem wordt gebruikt voor alle padding, margin, en gap eigenschappen. Gebruik altijd deze variabelen.
---spacing-1: 0.25rem (4px)
---spacing-2: 0.5rem (8px)
---spacing-3: 1rem (16px)
---spacing-4: 1.5rem (24px)
---spacing-5: 2rem (32px)
---spacing-6: 3rem (48px)
---spacing-7: 4rem (64px)
---spacing-8: 6rem (96px)
-Layout Variabelen
-Container Breedte: 1250px (Variabel: --container-width)
-Header Hoogte: 70px (Variabel: --header-height)
-1.4 Radii & Schaduw
-Border Radius:
-Small: 8px (Variabel: --radius-sm) - Voor kleine badges of elementen.
-Medium: 12px (Variabel: --radius-md) - Standaard voor de meeste elementen.
-Large: 16px (Variabel: --radius-lg) - Voor kaarten, widgets, en modals.
-Full: 999px (Variabel: --radius-full) - Voor avatars, pill-vormige badges, knoppen en invulvelden.
-Schaduw (Shadow):
-Standaard: 0 4px 12px rgba(148, 163, 184, 0.15) (Variabel: --shadow-default) - Te gebruiken op .card, .widget, .button.
-Hover: 0 6px 20px rgba(148, 163, 184, 0.2) (Variabel: --shadow-hover) - Voor de hover-state van kaarten en knoppen.
-Deel 2: Basis Stijlen (Globale Elementen)
-Deze stijlen worden globaal toegepast op HTML-elementen (resets).
-body: Stelt de basis font-family-primary, font-weight-regular, line-height-body, color-text-body, en color-background in.
-h1 - h6: Gebruiken font-family-primary, font-weight-bold, line-height-heading, en color-text-heading. Marges worden beheerd door de spacing variabelen.
-p: Standaard paragraafstijl met margin-bottom: var(--spacing-3) en een max-width: 70ch voor optimale leesbaarheid.
-a: Standaard links gebruiken color-accent en font-weight-medium. De :hover state gebruikt color-accent-hover.
-Deel 3: Componenten (Semantische Klassen)
-Dit is de bibliotheek van herbruikbare, semantische componenten.
-3.1 Knoppen (.button)
-De basisklasse .button stelt de padding (--btn-padding-y, --btn-padding-x), lettergrootte (--btn-font-size), gewicht (--font-weight-bold), radius (--radius-full), en transities in, inclusief de translateY(-2px) en shadow-hover op :hover.
-Modificatoren:
-.button-accent: De primaire actieknop.
-Achtergrond: var(--color-accent)
-Tekstkleur: var(--color-white)
-.button-primary: De donkere (admin) knop.
-Achtergrond: var(--color-primary)
-Tekstkleur: var(--color-white)
-.button-secondary: De 'outline' of secundaire knop.
-Achtergrond: var(--color-white)
-Tekstkleur: var(--color-primary)
-Border: 1px solid var(--color-border)
-.button-danger: Voor destructieve acties (verwijderen).
-Achtergrond: var(--color-error)
-Tekstkleur: var(--color-white)
-.button-link: Een knop gestyled als een link (geen achtergrond/schaduw).
-Tekstkleur: var(--color-accent)
-[disabled]: De disabled attribuut resulteert in een grijze knop (--color-border achtergrond) met cursor: not-allowed.
-3.2 Formulieren
-.form-group: Een wrapper-div die margin-bottom: var(--spacing-4) toevoegt voor correcte spatiëring.
-.form-label: Het label boven een input. Gebruikt font-size-sm, font-weight-medium, en color-text-heading.
-.form-input, .form-select, .form-textarea:
-Standaard: 1px solid var(--color-border), border-radius: var(--radius-full).
-Padding: 0.85rem (verticaal) en var(--spacing-3) (horizontaal).
-:focus State: De :focus state is cruciaal en wordt visueel aangegeven met:
-border-color: var(--color-accent)
-box-shadow: 0 0 0 3px var(--color-accent-light)
-3.3 Kaarten & Widgets
-.card: De primaire container voor content.
-Achtergrond: var(--color-white)
-Border: 1px solid var(--color-border)
-Radius: var(--radius-lg)
-Schaduw: var(--shadow-default)
-Padding: var(--spacing-5)
-.widget: Een variant van .card, typisch gebruikt in dashboards.
-Identiek aan .card maar met minder padding: var(--spacing-4).
-.widget-title: Een gestandaardiseerde titelklasse voor widgets, H4-stijl.
-3.4 Badges & Tags
-.badge: De basisklasse voor kleine status-indicatoren.
-Radius: var(--radius-full) (pill-vormig)
-Font: 0.75rem, font-weight-bold, uppercase.
-Modificatoren (Status):
-.badge-status-new: Gebruikt color-info en color-info-bg.
-.badge-status-in-progress: Gebruikt color-warning en color-warning-bg.
-.badge-status-done: Gebruikt color-success en color-success-bg.
-.badge-status-expired: Gebruikt color-error en color-error-bg.
-Modificatoren (Overig):
-.badge-accent: Gebruikt color-accent en color-accent-light.
-.badge-notification: Een ronde teller. Gebruikt color-notification (rood) met witte tekst.
-3.5 Modals
-.modal-overlay: De donkere achtergrond-overlay.
-position: fixed, inset: 0.
-Achtergrond: rgba(30, 41, 59, 0.7) (transparante --color-primary).
-Z-index: var(--z-index-modal-overlay).
-.modal-dialog: De daadwerkelijke content-box.
-Achtergrond: var(--color-white).
-Radius: var(--radius-lg).
-Structuur: Verdeeld in .modal-header, .modal-body, en .modal-footer.
-Footer: Heeft een lichte achtergrond (--color-background) en rechts-uitgelijnde knoppen.
-3.6 Toggle Switch
-.form-toggle: Een wrapper (flexbox) die het label en de switch groepeert.
-.toggle-switch: De container voor de visuele switch.
-.toggle-switch-input: De (onzichtbare) input[type="checkbox"].
-.toggle-switch-slider: De visuele slider.
-Inactief: Achtergrond var(--color-border).
-Actief (:checked): Achtergrond var(--color-accent).
-Deel 4: Applicatie-specifieke Componenten
-Deze componenten combineren tokens en basiscomponenten tot complexe layouts.
-4.1 Dashboard Layout (Ref 4.1)
-.admin-layout: De display: flex container voor het hele dashboard.
-.sidebar-nav: De linkernavigatiebalk.
-Achtergrond: var(--color-primary) (donker).
-Breedte: 260px.
-.sidebar-nav-link: Een navigatielink in de sidebar.
-Standaard Kleur: var(--color-text-subtle) (lichtgrijs).
-:hover State: background-color: var(--color-border-dark).
-.is-active State: De cruciale actieve staat.
-Achtergrond: var(--color-accent).
-Tekstkleur: var(--color-white).
-Schaduw: var(--shadow-default).
-.admin-main-content: Het rechter content-gebied met padding: var(--spacing-6).
-4.2 Bewonersapp Layout (Ref 3.1)
-.footer-tab-bar: De vaste navigatiebalk onderaan.
-Achtergrond: var(--color-white).
-Hoogte: var(--header-height).
-Border: 1px solid var(--color-border) aan de bovenkant.
-Schaduw: Subtiele schaduw aan de bovenkant.
-.footer-tab-item: Een individueel tab-icoon/label.
-Standaard Kleur: var(--color-text-subtle).
-.is-active State: De actieve tab.
-Tekstkleur: var(--color-accent).
-Gewicht: var(--font-weight-bold).
-4.3 Chat Interface (Ref 3.5, 4.10)
-.chat-container: De .card-achtige wrapper voor de chat-interface.
-.chat-messages: Het scrollbare gebied met de berichten.
-Achtergrond: var(--color-background).
-.chat-bubble: Een individueel chatbericht.
-.chat-bubble-received: Bericht van de ander.
-Achtergrond: var(--color-white).
-Uitlijning: align-self: flex-start.
-.chat-bubble-sent: Bericht van de gebruiker zelf.
-Achtergrond: var(--color-accent).
-Tekstkleur: var(--color-white).
-Uitlijning: align-self: flex-end.
-.chat-input-bar: Het invoerveld onderaan, met een border-top.
-4.4 Feed Kaart (Ref 3.2.1)
-.feed-card: Een variant van .card (zonder padding) specifiek voor de sociale feed.
-.feed-card-header: display: flex container voor de avatar en auteur-info.
-.feed-card-avatar: Een 48x48px ronde avatar met border-radius: var(--radius-full).
-.feed-card-author-name: Gebruikt font-weight-bold en color-text-heading.
-.feed-card-body: De content van de post, met padding.
-.feed-card-media: Een optionele afbeelding, width: 100%.
-4.5 Kanban Bord (Ref 4.3.1)
-.kanban-board: Een display: grid container met grid-auto-flow: column voor horizontaal scrollen.
-.kanban-column: Een kolom ("Nieuw", "In Behandeling").
-Achtergrond: var(--color-background).
-Radius: var(--radius-lg).
-.kanban-column-title: De titel van de kolom (uppercase, bold).
-.kanban-card: Een sleepbare kaart binnen een kolom.
-Gebruikt .card stijlen (wit, schaduw, radius-md) maar is compacter.
-Cursor: grab.
-4.6 Data Tabel (Ref 4.7, 4.8)
-.data-table-container: Een wrapper met overflow-x: auto en een border-radius: var(--radius-lg).
-.data-table: Standaard tabel (width: 100%, border-collapse: collapse).
-th (Header)`:
-Achtergrond: var(--color-background).
-Tekst: 0.75rem, font-weight-bold, color-text-subtle, uppercase.
-td (Cel):
-padding: var(--spacing-3).
-border-bottom: 1px solid var(--color-border).
-tr:hover: De hover-state voor een rij gebruikt background-color: var(--color-accent-light).
-.cell-actions: Een helper-klasse om cellen met actieknoppen rechts uit te lijnen.
+Globale Brand Guideline: Styling & Componenten
+Dit document dient als de definitieve bron voor alle atomaire en component-gebaseerde styling. Het is gebaseerd op een semantisch CSS-systeem.
+1. Basisfilosofie
+De styling is gebaseerd op drie kernprincipes:
+Semantisch: We gebruiken een semantisch CSS-systeem (bv. .button-accent, .card, .widget). Het gebruik van utility-classes (zoals Tailwind) is strikt verboden.
+Flat Design: De esthetiek is modern en "flat". Er wordt geen gebruik gemaakt van box-shadow op componenten (kaarten, knoppen, tabellen, inputs) in welke staat dan ook (default, hover, of focus).
+Stabiel & Toegankelijk: Interacties zijn stabiel. Knoppen "springen" niet bij hover, en focus-states zijn duidelijk (via een rand, niet via een gloed).
+2. Kleurenpalet & Thema (Design Tokens)
+Het palet is professioneel, helder en volledig gedefinieerd in CSS-variabelen om Light en Dark mode te ondersteunen.
+Thema Logica: Een wisselknop en localStorage beheren de gebruikersvoorkeur (html[data-theme="light"] of html[data-theme="dark"]).
+Primair (--color-primary):
+Light Mode: #1E293B (Donkerblauw). Primair gebruikt voor de hoofd-sidebar.
+Dark Mode: #FFFFFF (Wit). Wordt gebruikt voor de hoofd-sidebar in dark mode, met een subtiele rand (--color-border).
+Accent (--color-accent): #7732ff (Paars). De heldere actiekleur voor primaire knoppen, links, actieve navigatie en focus-states.
+Hover: --color-accent-hover (#5c27cc).
+Licht: --color-accent-light (rgba(119, 50, 255, 0.1)).
+Achtergrond (--color-background):
+Light Mode: #F1F5F9 (Zeer lichtgrijs). Standaard achtergrond voor alle pagina's.
+Dark Mode: #0F172A (Zeer donkerblauw).
+Content Achtergrond (--color-white):
+Light Mode: #FFFFFF (Wit). Achtergrond voor alle content-containers (kaarten, widgets, modals, headers).
+Dark Mode: #1E293B (Donkerblauw).
+Rand (--color-border):
+Light Mode: #E2E8F0 (Lichtgrijs).
+Dark Mode: #334155 (Donkergrijs/Blauw).
+Tekst Kleuren:
+Heading: --color-text-heading (Donkerblauw / Lichtgrijs)
+Body: --color-text-body (Grijsblauw / Grijs)
+Subtle: --color-text-subtle (Lichtgrijs / Donkergrijs)
+Functionele Kleuren:
+Error/Danger (--color-error): #ef4444 (met --color-error-bg voor badges)
+Success (--color-success): #22c55e (met --color-success-bg voor badges)
+Warning (--color-warning): #f59e0b (met --color-warning-bg voor badges)
+Info (--color-info): #3b82f6 (met --color-info-bg voor badges)
+3. Typografie & Tekst
+Lettertype: Het standaard lettertype is 'Poppins', sans-serif.
+Gewichten: Regular (400), Medium (500), Bold (700), en Black (800).
+Headers (H1-H6):
+Gebruiken --color-text-heading.
+Zijn altijd font-weight-bold (700).
+Hebben een strakke regelhoogte (--line-height-heading, 1.3).
+Groottes variëren van 36px (H1) tot 18px (H4).
+Paragraaf (Body Tekst):
+Gebruikt --color-text-body.
+Standaard grootte is 16px (--font-size-body) met een regelhoogte van 1.7.
+Subtiele tekst gebruikt --color-text-subtle.
+Links (<a> & .button-link):
+Gebruiken --color-accent en font-weight-medium (500).
+Bij hover wordt --color-accent-hover gebruikt.
+Er wordt geen text-decoration: underline getoond bij hover.
+4. Layout & Spatiëring
+Spatiëring: Alle marges en paddings gebruiken de "T-shirt" spatiëringsvariabelen (van --spacing-1 (4px) tot --spacing-8 (96px)).
+Design Esthetiek: Zoals benoemd in de filosofie, de layout is "flat". Componenten zoals .card en .widget "zweven" niet met een schaduw, maar onderscheiden zich door hun --color-white achtergrond en --color-border rand.
+5. Interactieve Componenten (Atomen)
+Knoppen (Buttons):
+Vorm: Knoppen zijn standaard "pill-shaped" (--radius-full).
+Gewicht: Altijd vetgedrukt (--font-weight-bold).
+Padding: Knoppen zijn "slank" en gebruiken padding: var(--spacing-2) var(--spacing-4).
+Interactie: Knoppen zijn stabiel. Er is geen "lift" animatie (transform: translateY) bij hover. De hover-state is een pure kleurverandering.
+.button-accent: Primaire CTA. Paarse achtergrond (--color-accent) met witte tekst.
+.button-primary: Admin-knop. Achtergrond is --color-primary (donkerblauw/wit) met contrasterende tekst.
+.button-secondary: "Outline" knop. Achtergrond is --color-white, tekst is --color-text-heading, rand is --color-border. Bij hover wordt de rand donker (--color-text-heading).
+.button-danger: Rode achtergrond (--color-error).
+.button-link: Ziet eruit als een link (paars, geen achtergrond).
+.button-icon: Een ronde knop (36x36px) voor iconen.
+Iconografie:
+Bibliotheek: We gebruiken exclusief Google Material Symbols.
+Stijl: De "Outlined" stijl (FILL: 0) met een "Regular" gewicht (wght: 400).
+Formulier Velden (.form-input):
+Vorm: Modern en "pill-shape" (--radius-full).
+Padding: Slank, gebruikt padding: var(--spacing-2) var(--spacing-4).
+Rand: Een lichte rand (--color-border).
+Focus State: De :focus state is cruciaal. De rand kleurt paars (--color-accent). Er is geen box-shadow of gloed.
+Labels (.form-label): Staan boven hun input, zijn klein (14px), medium-gewicht, en gebruiken --color-text-heading.
+Toggle Switch (.form-toggle): Een checkbox gestyled als een moderne switch. De slider is grijs (--color-border) en wordt paars (--color-accent) wanneer actief.
+Dropdowns / Selects:
+Native: Het gebruik van native <select> elementen wordt vermeden.
+Custom: We gebruiken een .dropdown component, vaak getriggerd door een .button-secondary. Dit component is interactief via JavaScript en ondersteunt iconen en checkboxes.
+6. Structurele Componenten (Moleculen)
+Kaart (.card):
+De primaire content-container.
+Heeft een achtergrond van --color-white (wit/donkerblauw).
+Een subtiele rand (--color-border).
+Een grote radius (--radius-lg, 16px).
+Geen box-shadow.
+Ruime padding (--spacing-5, 32px).
+Widget (.widget): Een variant van .card voor dashboards. Identiek, maar met minder padding (--spacing-4, 24px) voor een compactere look.
+Badges / Tags (.badge):
+Vorm: "Pill-shaped" (--radius-full).
+Tekst: Klein (0.75rem), vetgedrukt, en uppercase.
+Status Badges: Gebruiken de functionele kleuren met hun bijbehorende lichte achtergrond (bv. .badge-status-new gebruikt --color-info en --color-info-bg).
+Data-Tabel (.data-table):
+Wrapper: De tabel zit in een .data-table-wrapper met border-radius, overflow: hidden, en een --color-border rand.
+Header (th): Lichte achtergrond (--color-background), met subtiele, vetgedrukte, uppercase tekst.
+Rijen (tr): Witte achtergrond (--color-white). Krijgen een lichte paarse gloed (--color-accent-light) bij hover.
+Rand: Cellen en rijen worden gescheiden door --color-border.
+7. Applicatiestructuur (Layouts)
+De standaard .admin-layout is de basis voor alle webapplicaties (Dashboard, Admin-paneel).
+Sidebar (.sidebar-nav):
+Achtergrond: Gebruikt --color-primary. Dit is donkerblauw in Light Mode en wit in Dark Mode.
+Breedte: Standaard 260px breed.
+Links (.sidebar-nav-link):
+Tekst is standaard subtiel (kleur varieert per light/dark).
+De .is-active link is helder paars (--color-accent achtergrond) met witte tekst (in beide modes).
+Interactie (Inklapbaar):
+De sidebar kan worden ingeklapt (naar 100px) via een knop in de footer.
+Animatie: De animatie is stabiel en zonder layout shift. De iconen blijven perfect links uitgelijnd op dezelfde positie. Alleen de tekst en de gap verdwijnen soepel via een opacity en width transitie.
+Header (.header-main):
+Achtergrond: Gebruikt --color-white (wit/donkerblauw).
+Rand: Heeft een border-bottom van --color-border.
+Gedrag: Schaalt mee met de content-area wanneer de sidebar inklapt.
+Content Area:
+Achtergrond: Gebruikt --color-background (lichtgrijs/donkerblauw).
+Layout: Vult alle resterende ruimte.
+

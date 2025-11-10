@@ -1,16 +1,13 @@
 {
-  "name": "flatchat360-monorepo",
+  "name": "FlatChat360Hub",
   "version": "1.0.0",
-  "description": "Monorepo for the FlatChat360 ecosystem, containing all frontend apps and backend services.",
-  "private": true,
-  "workspaces": [
-    "packages/*"
-  ],
+  "description": "",
+  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "prepare": "husky install"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "devDependencies": {
-    "husky": "^8.0.0"
-  }
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.21.0"
 }
